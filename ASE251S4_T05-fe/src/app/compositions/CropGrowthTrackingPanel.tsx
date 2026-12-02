@@ -6,7 +6,8 @@ import { useFieldRecords } from '../../features/field-records/hooks/useFieldReco
 
 /** Dashboard panel that follows the phenological cycle of the crop picked by the user. */
 export const CropGrowthTrackingPanel: React.FC = () => {
-  const { crops, loading, loadError } = useCrops();
+  const { crops: allCrops, loading, loadError } = useCrops();
+  const crops = allCrops.filter((crop) => crop.active);
   const { fieldRecords } = useFieldRecords();
   const [selectedCropId, setSelectedCropId] = useState('');
 

@@ -49,7 +49,9 @@ export default function TransactionDetailScreen() {
   const catalogSource = moduleConfig?.detailConfig.fields.find(
     (field) => field.type === 'select',
   )?.source;
-  const { options: catalogOptions } = useCatalogOptions(catalogSource);
+  const { options: catalogOptions } = useCatalogOptions(
+    catalogSource === 'crops' ? 'allCrops' : catalogSource,
+  );
   const [processing, setProcessing] = useState(false);
 
   if (!moduleConfig || !recordId) {

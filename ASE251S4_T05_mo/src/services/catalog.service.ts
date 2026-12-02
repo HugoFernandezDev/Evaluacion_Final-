@@ -17,6 +17,23 @@ export class CatalogService {
           detail: crop.cropType,
         }));
       }
+      case 'allCrops': {
+        // Harvested crops become inactive, but past transactions still need their names.
+        const [active, inactive] = await Promise.all(
+          ['true', 'false'].map((status) =>
+            ApiClientService.request(
+              `/cultivos/estado/${status}`,
+              WireMapperService.decodeCropCatalog,
+              { signal },
+            ),
+          ),
+        );
+        return [...active, ...inactive].map((crop) => ({
+          value: String(crop.cropId),
+          label: crop.name,
+          detail: crop.cropType,
+        }));
+      }
       case 'plots': {
         const plots = await ApiClientService.request(
           '/parcelas/estado/true',

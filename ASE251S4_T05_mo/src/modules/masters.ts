@@ -113,7 +113,6 @@ const plotsModule: MasterModuleConfig = {
     { key: 'irrigationSystemType', label: 'Riego: tipo de sistema', type: 'options', options: IRRIGATION_SYSTEM_TYPES },
     { key: 'irrigationFlowRateLph', label: 'Riego: caudal (L/h)', type: 'decimal', min: 0, placeholder: '1.6' },
     { key: 'irrigationValveSector', label: 'Riego: sector / válvula', type: 'text', maxLength: 20, placeholder: 'V-01' },
-    { key: 'inUse', label: 'Parcela en uso', type: 'boolean' },
   ],
   toFormValues: (record) => {
     const plot = requireKind(record, 'plots');

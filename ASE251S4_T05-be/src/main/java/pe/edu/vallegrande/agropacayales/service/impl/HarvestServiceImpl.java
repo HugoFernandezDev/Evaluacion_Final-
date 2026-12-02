@@ -8,6 +8,7 @@ import pe.edu.vallegrande.agropacayales.dto.request.HarvestRequestDto;
 import pe.edu.vallegrande.agropacayales.dto.response.HarvestResponseDto;
 import pe.edu.vallegrande.agropacayales.exception.BusinessValidationException;
 import pe.edu.vallegrande.agropacayales.mapper.HarvestResponseMapper;
+import pe.edu.vallegrande.agropacayales.model.Crop;
 import pe.edu.vallegrande.agropacayales.model.Harvest;
 import pe.edu.vallegrande.agropacayales.model.HarvestPlantingCycle;
 import pe.edu.vallegrande.agropacayales.repository.r2dbc.HarvestPlantingCycleRepository;
@@ -23,6 +24,7 @@ import java.math.RoundingMode;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -45,6 +47,7 @@ public class HarvestServiceImpl implements HarvestService {
 
     private final HarvestRepository harvestRepository;
     private final HarvestPlantingCycleRepository detailRepository;
+    private final CropHarvestService cropHarvestService;
     private final TransactionalOperator transactionalOperator;
 
     @Override
@@ -74,10 +77,12 @@ public class HarvestServiceImpl implements HarvestService {
     public Mono<HarvestResponseDto> create(HarvestRequestDto request) {
         return requireHarvestDetails(request.getDetails())
                 .then(validateDetailShrinkage(request.getDetails()))
-                .then(Mono.defer(() -> persistNewHarvest(request)));
+                .then(Mono.defer(() -> cropHarvestService.requireHarvestable(request.getDetails(), Set.of())))
+                .flatMap(crops -> persistNewHarvest(request, crops))
+                .as(transactionalOperator::transactional);
     }
 
-    private Mono<HarvestResponseDto> persistNewHarvest(HarvestRequestDto request) {
+    private Mono<HarvestResponseDto> persistNewHarvest(HarvestRequestDto request, List<Crop> crops) {
         Harvest harvest = Harvest.builder()
                 .responsible(request.getResponsible().trim())
                 .harvestDate(request.getHarvestDate())
@@ -86,7 +91,7 @@ public class HarvestServiceImpl implements HarvestService {
                 .build();
         return harvestRepository.save(harvest)
                 .flatMap(savedHarvest -> replaceDetails(savedHarvest, request.getDetails()))
-                .as(transactionalOperator::transactional);
+                .flatMap(response -> cropHarvestService.closeCrops(crops).thenReturn(response));
     }
 
     @Override
@@ -96,8 +101,19 @@ public class HarvestServiceImpl implements HarvestService {
                 .then(Mono.defer(() -> findExisting(id)))
                 .flatMap(existingHarvest -> ReactiveGuards.requireActive(
                         existingHarvest.getStatus(), INACTIVE_MESSAGE,
-                        () -> applyHarvestUpdates(existingHarvest, request)))
+                        () -> findHarvestableCrops(existingHarvest, request)
+                                .flatMap(newCrops -> applyHarvestUpdates(existingHarvest, request)
+                                        .flatMap(response -> cropHarvestService.closeCrops(newCrops)
+                                                .thenReturn(response)))))
                 .as(transactionalOperator::transactional);
+    }
+
+    private Mono<List<Crop>> findHarvestableCrops(Harvest existingHarvest, HarvestRequestDto request) {
+        return detailRepository.findByHarvestId(existingHarvest.getHarvestId())
+                .map(HarvestPlantingCycle::getCropId)
+                .collect(Collectors.toSet())
+                .flatMap(previousCropIds ->
+                        cropHarvestService.requireHarvestable(request.getDetails(), previousCropIds));
     }
 
     private Mono<HarvestResponseDto> applyHarvestUpdates(Harvest existingHarvest, HarvestRequestDto request) {

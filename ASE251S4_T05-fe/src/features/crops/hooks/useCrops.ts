@@ -22,10 +22,13 @@ export function useCrops() {
 
   useEffect(() => {
     const controller = new AbortController();
-    cropService
-      .list(controller.signal)
-      .then((data) => {
-        if (!controller.signal.aborted) setCrops(data);
+    // Harvested crops are inactive; both states feed the page's status filter.
+    Promise.all([
+      cropService.listByStatus(true, controller.signal),
+      cropService.listByStatus(false, controller.signal),
+    ])
+      .then(([active, inactive]) => {
+        if (!controller.signal.aborted) setCrops([...active, ...inactive]);
       })
       .catch((error: unknown) => {
         if (isAbortError(error) || controller.signal.aborted) return;
