@@ -30,7 +30,11 @@ public class OperatorActivityLookup {
     }
 
     private Mono<List<Long>> findActivityIdsOfAssignments(List<Long> assignmentIds) {
+        if (assignmentIds.isEmpty()) {
+            return Mono.just(List.of());
+        }
         return assignmentRepository.findAll()
+                .filter(assignment -> Boolean.TRUE.equals(assignment.getStatus()))
                 .filter(assignment -> assignmentIds.contains(assignment.getWorkerAssignmentId()))
                 .map(WorkerAssignment::getActivityId)
                 .distinct()

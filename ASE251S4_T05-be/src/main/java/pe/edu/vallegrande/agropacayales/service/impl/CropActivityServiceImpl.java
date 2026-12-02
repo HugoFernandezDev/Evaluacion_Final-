@@ -159,12 +159,17 @@ public class CropActivityServiceImpl implements CropActivityService {
         return ReactiveGuards.isBlank(userId) || UNSELECTED_OPERATOR_PATH_VALUE.equalsIgnoreCase(userId);
     }
 
-    // An operator with no assignments still sees the pending work instead of an empty board.
+    // Each operator sees strictly their assigned active activities (most recent first).
     private Flux<CropActivityResponseDto> findOperatorActivities(List<Long> activityIds) {
         if (activityIds.isEmpty()) {
-            return findActivitiesMatching(IS_PENDING);
+            return Flux.empty();
         }
-        return findActivitiesMatching(IS_ACTIVE.and(activity -> activityIds.contains(activity.getActivityId())));
+        return assembleResponses(
+                activityRepository.findAll()
+                        .filter(IS_ACTIVE.and(activity -> activityIds.contains(activity.getActivityId())))
+                        .sort((a, b) -> Long.compare(
+                                b.getActivityId() != null ? b.getActivityId() : 0L,
+                                a.getActivityId() != null ? a.getActivityId() : 0L)));
     }
 
     private Mono<List<ActivityDetail>> prepareDetails(List<ActivityDetailRequestDto> detailDtos, boolean validateActive) {

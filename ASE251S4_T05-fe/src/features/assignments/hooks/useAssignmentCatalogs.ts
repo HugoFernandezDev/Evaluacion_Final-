@@ -17,7 +17,13 @@ async function loadAssignmentCatalogs(signal: AbortSignal): Promise<AssignmentCa
     activityService.list(signal),
     userService.listByStatus(true, signal),
   ]);
-  return { activities: activities.filter((activity) => activity.active), users };
+  const activeActivities = activities
+    .filter((activity) => activity.active)
+    .sort((a, b) => {
+      if (a.completed !== b.completed) return a.completed ? 1 : -1;
+      return b.id - a.id;
+    });
+  return { activities: activeActivities, users };
 }
 
 /** Active activities and workers offered by the new assignment form. */
