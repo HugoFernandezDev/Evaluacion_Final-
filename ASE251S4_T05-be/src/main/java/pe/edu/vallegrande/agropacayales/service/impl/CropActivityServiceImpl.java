@@ -6,6 +6,7 @@ import org.springframework.transaction.reactive.TransactionalOperator;
 import pe.edu.vallegrande.agropacayales.dto.request.ActivityDetailRequestDto;
 import pe.edu.vallegrande.agropacayales.dto.request.CropActivityRequestDto;
 import pe.edu.vallegrande.agropacayales.dto.response.CropActivityResponseDto;
+import pe.edu.vallegrande.agropacayales.exception.BusinessValidationException;
 import pe.edu.vallegrande.agropacayales.mapper.CropActivityResponseAssembler;
 import pe.edu.vallegrande.agropacayales.model.ActivityDetail;
 import pe.edu.vallegrande.agropacayales.model.CropActivity;
@@ -32,6 +33,8 @@ public class CropActivityServiceImpl implements CropActivityService {
 
     private static final String SUPPLY_NOT_FOUND_TEMPLATE = "El insumo con ID %s no existe en MongoDB.";
     private static final String INACTIVE_SUPPLY_TEMPLATE = "El insumo '%s' se encuentra inactivo.";
+    private static final String INSUFFICIENT_STOCK_TEMPLATE =
+            "Stock insuficiente para el insumo '%s': disponible %d, solicitado %d.";
     // Some clients send the literal text "null" in the path when no operator is selected.
     private static final String UNSELECTED_OPERATOR_PATH_VALUE = "null";
     private static final String NOT_FOUND_MESSAGE = "Actividad de cultivo no encontrada con ID: ";
@@ -177,12 +180,27 @@ public class CropActivityServiceImpl implements CropActivityService {
                 validateActive,
                 supply -> Boolean.TRUE.equals(supply.getStatus()),
                 supply -> String.format(INACTIVE_SUPPLY_TEMPLATE, supply.getName()));
+        java.util.Map<String, Integer> requestedTotals = new java.util.HashMap<>();
+        for (ActivityDetailRequestDto dto : detailDtos) {
+            if (dto.getSupplyId() != null && dto.getQuantity() != null) {
+                requestedTotals.merge(dto.getSupplyId(), dto.getQuantity(), Integer::sum);
+            }
+        }
         return ReferenceResolver.resolveAll(detailDtos, detailDto -> ReferenceResolver
                 .requireReference(
                         supplyRepository.findById(detailDto.getSupplyId()),
                         String.format(SUPPLY_NOT_FOUND_TEMPLATE, detailDto.getSupplyId()),
                         activeCheck)
-                .map(supply -> buildDetail(supply, detailDto)));
+                .flatMap(supply -> {
+                    int available = ReactiveGuards.zeroIfNull(supply.getStock());
+                    int requested = requestedTotals.getOrDefault(
+                            detailDto.getSupplyId(), ReactiveGuards.zeroIfNull(detailDto.getQuantity()));
+                    if (requested > available) {
+                        return Mono.error(new BusinessValidationException(String.format(
+                                INSUFFICIENT_STOCK_TEMPLATE, supply.getName(), available, requested)));
+                    }
+                    return Mono.just(buildDetail(supply, detailDto));
+                }));
     }
 
     // Price is frozen so later supply price changes keep past costs.

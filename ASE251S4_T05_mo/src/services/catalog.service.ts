@@ -43,6 +43,8 @@ export class CatalogService {
           value: supply.id,
           label: supply.name,
           detail: `S/ ${supply.price.toFixed(2)} · stock ${supply.stock} ${supply.unitOfMeasure}`.trim(),
+          stock: supply.stock,
+          unitOfMeasure: supply.unitOfMeasure,
         }));
       }
       case 'users': {

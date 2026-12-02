@@ -26,6 +26,8 @@ export interface SelectOption {
   value: string;
   label: string;
   detail?: string;
+  stock?: number;
+  unitOfMeasure?: string;
 }
 
 export type FormValues = Record<string, string>;

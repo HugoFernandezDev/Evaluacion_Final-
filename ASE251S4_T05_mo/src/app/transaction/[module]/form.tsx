@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { AppButton, FormField, SurfaceCard } from '../../../components/common';
+import { AppButton, AppIcon, FormField, SurfaceCard } from '../../../components/common';
 import {
   ErrorBanner,
   InvalidRouteFallback,
@@ -51,6 +51,7 @@ export default function TransactionFormScreen() {
     addDetailRow,
     removeDetailRow,
     handleSubmit,
+    supplyStockMap,
   } = useTransactionForm({
     moduleConfig: canManage ? moduleConfig : null,
     recordId,
@@ -113,32 +114,58 @@ export default function TransactionFormScreen() {
 
         <SurfaceCard>
           <SectionTitle>{moduleConfig.detailConfig.title}</SectionTitle>
-          {detailRows.map((row, displayPosition) => (
-            <View key={row.rowId} style={styles.detailCard}>
-              <View style={styles.detailHeader}>
-                <Text style={styles.detailIndex}>Ítem {displayPosition + 1}</Text>
-                {detailRows.length > 1 ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`Quitar ítem ${displayPosition + 1}`}
-                    onPress={() => removeDetailRow(row.rowId)}
-                  >
-                    <Text style={styles.removeText}>Quitar</Text>
-                  </Pressable>
+          {detailRows.map((row, displayPosition) => {
+            const stockInfo =
+              moduleConfig.key === 'activities' && row.values.supplyId
+                ? supplyStockMap[row.values.supplyId]
+                : undefined;
+            const qtyVal = Number(row.values.quantity);
+            const exceedsStock =
+              Boolean(stockInfo) && Number.isFinite(qtyVal) && qtyVal > (stockInfo?.stock ?? 0);
+
+            return (
+              <View key={row.rowId} style={styles.detailCard}>
+                <View style={styles.detailHeader}>
+                  <Text style={styles.detailIndex}>Ítem {displayPosition + 1}</Text>
+                  {detailRows.length > 1 ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Quitar ítem ${displayPosition + 1}`}
+                      onPress={() => removeDetailRow(row.rowId)}
+                    >
+                      <Text style={styles.removeText}>Quitar</Text>
+                    </Pressable>
+                  ) : null}
+                </View>
+                {stockInfo ? (
+                  <View style={[styles.stockPill, exceedsStock && styles.stockPillDanger]}>
+                    <AppIcon
+                      name={exceedsStock ? 'alert-circle-outline' : 'cube-outline'}
+                      size={15}
+                      color={exceedsStock ? COLORS.danger : COLORS.primaryDark}
+                    />
+                    <Text
+                      style={[styles.stockPillText, exceedsStock && styles.stockPillTextDanger]}
+                    >
+                      {exceedsStock
+                        ? `Excede stock disponible (máx. ${stockInfo.stock} ${stockInfo.unitOfMeasure})`
+                        : `Stock disponible: ${stockInfo.stock} ${stockInfo.unitOfMeasure}`}
+                    </Text>
+                  </View>
                 ) : null}
+                {moduleConfig.detailConfig.fields.map((field) => (
+                  <FormField
+                    key={field.key}
+                    field={field}
+                    value={row.values[field.key] ?? ''}
+                    error={row.errors[field.key]}
+                    onChange={(nextValue) => setDetailFieldValue(row.rowId, field.key, nextValue)}
+                    isEditing={isEditing}
+                  />
+                ))}
               </View>
-              {moduleConfig.detailConfig.fields.map((field) => (
-                <FormField
-                  key={field.key}
-                  field={field}
-                  value={row.values[field.key] ?? ''}
-                  error={row.errors[field.key]}
-                  onChange={(nextValue) => setDetailFieldValue(row.rowId, field.key, nextValue)}
-                  isEditing={isEditing}
-                />
-              ))}
-            </View>
-          ))}
+            );
+          })}
           <AppButton
             compact
             variant="secondary"
@@ -179,5 +206,23 @@ const styles = StyleSheet.create({
   detailHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
   detailIndex: { fontWeight: '800', color: COLORS.brown },
   removeText: { color: COLORS.danger, fontWeight: '700' },
+  stockPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: COLORS.primarySoft,
+    borderWidth: 1,
+    borderColor: COLORS.successBorder,
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    marginBottom: 10,
+  },
+  stockPillDanger: {
+    backgroundColor: COLORS.dangerSoft,
+    borderColor: COLORS.danger,
+  },
+  stockPillText: { fontSize: 12, fontWeight: '700', color: COLORS.primaryDark, flex: 1 },
+  stockPillTextDanger: { color: COLORS.danger },
   actionsColumn: { gap: 10 },
 });

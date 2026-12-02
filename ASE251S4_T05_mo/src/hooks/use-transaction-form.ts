@@ -1,7 +1,57 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { TransactionService } from '../services';
-import type { FormValues, TransactionEntityDto, TransactionModuleConfig } from '../types';
+import { CatalogService, TransactionService } from '../services';
+import type { FormValues, SelectOption, TransactionEntityDto, TransactionModuleConfig } from '../types';
 import { createEmptyValues, validateFields } from '../utils';
+
+export interface SupplyStockInfo {
+  label: string;
+  stock: number;
+  unitOfMeasure: string;
+}
+
+function validateActivityStock(
+  rows: TransactionDetailRowState[],
+  stockMap: Record<string, SupplyStockInfo>,
+): TransactionDetailRowState[] {
+  // Suma total solicitada por cada insumo para impedir exceder el stock ni siquiera en filas repetidas
+  const totalBySupply: Record<string, number> = {};
+  for (const row of rows) {
+    const supplyId = (row.values.supplyId ?? '').trim();
+    const qty = Number(row.values.quantity);
+    if (supplyId && Number.isFinite(qty) && qty > 0) {
+      totalBySupply[supplyId] = (totalBySupply[supplyId] ?? 0) + qty;
+    }
+  }
+
+  return rows.map((row) => {
+    const supplyId = (row.values.supplyId ?? '').trim();
+    const qty = Number(row.values.quantity);
+    const info = supplyId ? stockMap[supplyId] : undefined;
+    if (!info || !Number.isFinite(qty) || qty <= 0) {
+      return row;
+    }
+    const requestedTotal = totalBySupply[supplyId] ?? qty;
+    if (info.stock <= 0) {
+      return {
+        ...row,
+        errors: {
+          ...row.errors,
+          quantity: `Sin stock disponible de "${info.label}" en almacén (0 ${info.unitOfMeasure}).`,
+        },
+      };
+    }
+    if (requestedTotal > info.stock) {
+      return {
+        ...row,
+        errors: {
+          ...row.errors,
+          quantity: `Stock insuficiente: solo hay ${info.stock} ${info.unitOfMeasure} disponibles de "${info.label}" (solicitado: ${requestedTotal}).`,
+        },
+      };
+    }
+    return row;
+  });
+}
 
 export interface TransactionDetailRowState {
   rowId: string;
@@ -52,6 +102,29 @@ export function useTransactionForm({
   const [loading, setLoading] = useState<boolean>(Boolean(isEditing && moduleConfig));
   const [saving, setSaving] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
+  const [supplyStockMap, setSupplyStockMap] = useState<Record<string, SupplyStockInfo>>({});
+
+  useEffect(() => {
+    if (moduleConfig?.key !== 'activities') return;
+    const controller = new AbortController();
+    CatalogService.loadCatalog('supplies', controller.signal)
+      .then((options: SelectOption[]) => {
+        if (controller.signal.aborted) return;
+        const map: Record<string, SupplyStockInfo> = {};
+        for (const opt of options) {
+          if (opt.stock !== undefined) {
+            map[opt.value] = {
+              label: opt.label,
+              stock: opt.stock,
+              unitOfMeasure: opt.unitOfMeasure ?? 'und.',
+            };
+          }
+        }
+        setSupplyStockMap(map);
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [moduleConfig?.key]);
 
   const onSavedRef = useRef(onSaved);
   useEffect(() => {
@@ -91,19 +164,30 @@ export function useTransactionForm({
     setHeaderErrors((prev) => ({ ...prev, [key]: '' }));
   }, []);
 
-  const setDetailFieldValue = useCallback((rowId: string, key: string, nextValue: string) => {
-    setDetailRows((prev) =>
-      prev.map((row) =>
-        row.rowId === rowId
-          ? {
-              ...row,
-              values: { ...row.values, [key]: nextValue },
-              errors: { ...row.errors, [key]: '' },
-            }
-          : row,
-      ),
-    );
-  }, []);
+  const setDetailFieldValue = useCallback(
+    (rowId: string, key: string, nextValue: string) => {
+      setDetailRows((prev) => {
+        const updated = prev.map((row) =>
+          row.rowId === rowId
+            ? {
+                ...row,
+                values: { ...row.values, [key]: nextValue },
+                errors: {
+                  ...row.errors,
+                  [key]: '',
+                  ...(key === 'supplyId' ? { quantity: '' } : {}),
+                },
+              }
+            : row,
+        );
+        if (moduleConfig?.key === 'activities' && (key === 'quantity' || key === 'supplyId')) {
+          return validateActivityStock(updated, supplyStockMap);
+        }
+        return updated;
+      });
+    },
+    [moduleConfig?.key, supplyStockMap],
+  );
 
   const addDetailRow = useCallback(() => {
     if (!moduleConfig) return;
@@ -118,10 +202,13 @@ export function useTransactionForm({
     if (!moduleConfig || isSubmittingRef.current) return;
 
     const nextHeaderErrors = validateFields(moduleConfig.headerFields, headerValues, isEditing);
-    const validatedRows = detailRows.map((row) => ({
+    let validatedRows = detailRows.map((row) => ({
       ...row,
       errors: validateFields(moduleConfig.detailConfig.fields, row.values, isEditing),
     }));
+    if (moduleConfig.key === 'activities') {
+      validatedRows = validateActivityStock(validatedRows, supplyStockMap);
+    }
 
     setHeaderErrors(nextHeaderErrors);
     setDetailRows(validatedRows);
@@ -150,7 +237,7 @@ export function useTransactionForm({
       isSubmittingRef.current = false;
       setSaving(false);
     }
-  }, [moduleConfig, headerValues, detailRows, isEditing, recordId]);
+  }, [moduleConfig, headerValues, detailRows, isEditing, recordId, supplyStockMap]);
 
   return {
     isEditing,
@@ -165,5 +252,6 @@ export function useTransactionForm({
     addDetailRow,
     removeDetailRow,
     handleSubmit,
+    supplyStockMap,
   };
 }

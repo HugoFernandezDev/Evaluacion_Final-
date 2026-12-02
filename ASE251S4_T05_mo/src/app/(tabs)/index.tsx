@@ -112,10 +112,13 @@ export default function HomeScreen() {
     ? `${session.firstName.charAt(0)}${session.lastName.charAt(0)}`.toUpperCase()
     : 'AP';
 
-  // ADMIN ve todos los maestros; SUPERVISOR ve todo excepto Usuarios; AGRONOMO/OPERARIO ven su módulo dedicado
+  // ADMIN ve los 3 maestros (Insumos, Parcelas, Usuarios); SUPERVISOR ve Insumos y Parcelas; Cultivos va en Transacciones
   const visibleMasters = canEditMasters
-    ? Object.values(MASTER_MODULES).filter((item) => adminRole || item.key !== 'users')
+    ? Object.values(MASTER_MODULES).filter(
+        (item) => item.key !== 'crops' && (adminRole || item.key !== 'users'),
+      )
     : [];
+  const cropsModule = canEditMasters ? MASTER_MODULES.crops : null;
   const visibleTransactions = canEditMasters ? Object.values(TRANSACTION_MODULES) : [];
 
   const handleSignOut = async () => {
@@ -296,17 +299,35 @@ export default function HomeScreen() {
             </View>
           )}
 
-          {visibleTransactions.length > 0 && (
+          {(visibleTransactions.length > 0 || cropsModule) && (
             <View style={styles.sectionBlock}>
               <View style={styles.sectionHeader}>
                 <View style={styles.sectionLabelRow}>
                   <AppIcon name="git-branch-outline" size={14} color={COLORS.warningDark} />
                   <Text style={styles.sectionEyebrow}>TRANSACCIONES DE CAMPO</Text>
                 </View>
-                <Text style={styles.sectionMeta}>Cabecera y Detalles</Text>
+                <Text style={styles.sectionMeta}>Ciclos y Cabecera-Detalle</Text>
               </View>
 
               <View style={styles.groupedCard}>
+                {cropsModule && (
+                  <ModuleRow
+                    key={cropsModule.key}
+                    icon={cropsModule.icon}
+                    title={cropsModule.title}
+                    subtitle="Ciclos de siembra y parcela asignada"
+                    badgeIcon="shield-checkmark-outline"
+                    badgeLabel="Parcela 1:1"
+                    tone="teal"
+                    isLast={visibleTransactions.length === 0}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/master/[module]',
+                        params: { module: cropsModule.key },
+                      })
+                    }
+                  />
+                )}
                 {visibleTransactions.map((txModule, index) => {
                   const subtitle =
                     txModule.key === 'harvests'
