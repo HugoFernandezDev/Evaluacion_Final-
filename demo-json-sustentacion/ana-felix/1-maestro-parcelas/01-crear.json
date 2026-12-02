@@ -1,0 +1,23 @@
+{
+  "nombre": "Parcela Sustentacion Ana",
+  "ubicacion": "Fundo AgroPacayales, Sector Norte",
+  "areaHectareas": 6.5,
+  "hectareas": 6.5,
+  "tipoSuelo": "Franco",
+  "responsable": "Ana Félix",
+  "estadoRiego": "Pendiente",
+  "fechaUltimaSiembra": "2026-11-10",
+  "produccionEstimada": "1500 kg",
+  "observaciones": "Demo",
+  "condicionesEdaficas": {
+    "textura": "Franco",
+    "phPromedio": 6.8,
+    "materiaOrganicaPct": 2.4
+  },
+  "sistemaRiego": {
+    "tipo": "Goteo",
+    "caudalLph": 1200.0,
+    "sectorValvula": "V-01"
+  },
+  "estado": true
+}

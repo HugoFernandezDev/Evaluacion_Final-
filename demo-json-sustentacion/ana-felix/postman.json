@@ -1,0 +1,589 @@
+{
+ "info": {
+  "name": "AgroPacayales - Ana Félix",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "base",
+   "value": "http://IP_BACKEND1:30001"
+  },
+  {
+   "key": "id",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "Parcelas",
+   "item": [
+    {
+     "name": "1. Crear. Copia el `id` de la respuesta",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/parcelas",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"nombre\": \"Parcela Sustentacion Ana\",\n  \"ubicacion\": \"Fundo AgroPacayales, Sector Norte\",\n  \"areaHectareas\": 6.5,\n  \"hectareas\": 6.5,\n  \"tipoSuelo\": \"Franco\",\n  \"responsable\": \"Ana Félix\",\n  \"estadoRiego\": \"Pendiente\",\n  \"fechaUltimaSiembra\": \"2026-11-10\",\n  \"produccionEstimada\": \"1500 kg\",\n  \"observaciones\": \"Demo\",\n  \"condicionesEdaficas\": {\n    \"textura\": \"Franco\",\n    \"phPromedio\": 6.8,\n    \"materiaOrganicaPct\": 2.4\n  },\n  \"sistemaRiego\": {\n    \"tipo\": \"Goteo\",\n    \"caudalLph\": 1200.0,\n    \"sectorValvula\": \"V-01\"\n  },\n  \"estado\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('id', pm.response.json()['id']);",
+         "pm.collectionVariables.set('parcelaId', pm.response.json()['id']);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "2. Ver lo creado",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/parcelas/{{id}}"
+     }
+    },
+    {
+     "name": "3. Listar todos",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/parcelas"
+     }
+    },
+    {
+     "name": "4. Editar",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/parcelas/{{id}}",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"nombre\": \"Parcela Sustentacion Ana\",\n  \"ubicacion\": \"Fundo AgroPacayales, Sector Norte\",\n  \"areaHectareas\": 8.0,\n  \"hectareas\": 8.0,\n  \"tipoSuelo\": \"Franco\",\n  \"responsable\": \"Ana Félix\",\n  \"estadoRiego\": \"Completo\",\n  \"fechaUltimaSiembra\": \"2026-11-10\",\n  \"produccionEstimada\": \"1500 kg\",\n  \"observaciones\": \"Editado en vivo\",\n  \"condicionesEdaficas\": {\n    \"textura\": \"Franco\",\n    \"phPromedio\": 6.8,\n    \"materiaOrganicaPct\": 2.4\n  },\n  \"sistemaRiego\": {\n    \"tipo\": \"Goteo\",\n    \"caudalLph\": 1200.0,\n    \"sectorValvula\": \"V-01\"\n  },\n  \"estado\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "5. Eliminar (lógico: `estado=false`)",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/parcelas/{{id}}/eliminar"
+     }
+    },
+    {
+     "name": "6. Listar inactivos",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/parcelas/estado/false"
+     }
+    },
+    {
+     "name": "7. Restaurar",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/parcelas/{{id}}/restaurar"
+     }
+    },
+    {
+     "name": "8. Nombre vacío",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/parcelas",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"nombre\": \"\",\n  \"ubicacion\": \"Fundo AgroPacayales, Sector Norte\",\n  \"areaHectareas\": 6.5,\n  \"hectareas\": 6.5,\n  \"tipoSuelo\": \"Franco\",\n  \"responsable\": \"Ana Félix\",\n  \"estadoRiego\": \"Pendiente\",\n  \"fechaUltimaSiembra\": \"2026-11-10\",\n  \"produccionEstimada\": \"1500 kg\",\n  \"observaciones\": \"Demo\",\n  \"condicionesEdaficas\": {\n    \"textura\": \"Franco\",\n    \"phPromedio\": 6.8,\n    \"materiaOrganicaPct\": 2.4\n  },\n  \"sistemaRiego\": {\n    \"tipo\": \"Goteo\",\n    \"caudalLph\": 1200.0,\n    \"sectorValvula\": \"V-01\"\n  },\n  \"estado\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "9. Repetido: lo rechaza",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/parcelas",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"nombre\": \"Parcela Sustentacion Ana\",\n  \"ubicacion\": \"Fundo AgroPacayales, Sector Norte\",\n  \"areaHectareas\": 8.0,\n  \"hectareas\": 8.0,\n  \"tipoSuelo\": \"Franco\",\n  \"responsable\": \"Ana Félix\",\n  \"estadoRiego\": \"Completo\",\n  \"fechaUltimaSiembra\": \"2026-11-10\",\n  \"produccionEstimada\": \"1500 kg\",\n  \"observaciones\": \"Editado en vivo\",\n  \"condicionesEdaficas\": {\n    \"textura\": \"Franco\",\n    \"phPromedio\": 6.8,\n    \"materiaOrganicaPct\": 2.4\n  },\n  \"sistemaRiego\": {\n    \"tipo\": \"Goteo\",\n    \"caudalLph\": 1200.0,\n    \"sectorValvula\": \"V-01\"\n  },\n  \"estado\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Cosechas",
+   "item": [
+    {
+     "name": "1. Cabecera + 2 detalles en un solo request. Cierra los cultivos 49 y 50 y libera sus parcelas. Copia `idHarvest`",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/harvest",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"responsable\": \"Ana Félix\",\n  \"fechaCosecha\": \"2026-12-02\",\n  \"detalles\": [\n    {\n      \"idCultivo\": 49,\n      \"kilosOptimos\": 900,\n      \"kilosMerma\": 50\n    },\n    {\n      \"idCultivo\": 50,\n      \"kilosOptimos\": 500,\n      \"kilosMerma\": 20\n    }\n  ]\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('id', pm.response.json()['idHarvest']);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "2. Ver con detalles",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/harvest/{{id}}"
+     }
+    },
+    {
+     "name": "3. Listar cabeceras con detalles",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/harvest"
+     }
+    },
+    {
+     "name": "4. Editar",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/harvest/{{id}}",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"responsable\": \"Ana Félix\",\n  \"fechaCosecha\": \"2026-12-02\",\n  \"detalles\": [\n    {\n      \"idCultivo\": 49,\n      \"kilosOptimos\": 950,\n      \"kilosMerma\": 40\n    },\n    {\n      \"idCultivo\": 50,\n      \"kilosOptimos\": 500,\n      \"kilosMerma\": 20\n    }\n  ]\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "5. Eliminar (lógico)",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/harvest/eliminar/{{id}}"
+     }
+    },
+    {
+     "name": "6. Restaurar",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/harvest/restaurar/{{id}}"
+     }
+    },
+    {
+     "name": "7. Regla: merma mayor a 20%",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/harvest",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"responsable\": \"Ana Félix\",\n  \"fechaCosecha\": \"2026-12-02\",\n  \"detalles\": [\n    {\n      \"idCultivo\": 47,\n      \"kilosOptimos\": 10,\n      \"kilosMerma\": 90\n    }\n  ]\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "8. Sin detalle",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/harvest",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"responsable\": \"Ana Félix\",\n  \"fechaCosecha\": \"2026-12-02\",\n  \"detalles\": []\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "9. Los cultivos 49 y 50 ya fueron cosechados",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/harvest",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"responsable\": \"Ana Félix\",\n  \"fechaCosecha\": \"2026-12-02\",\n  \"detalles\": [\n    {\n      \"idCultivo\": 49,\n      \"kilosOptimos\": 900,\n      \"kilosMerma\": 50\n    },\n    {\n      \"idCultivo\": 50,\n      \"kilosOptimos\": 500,\n      \"kilosMerma\": 20\n    }\n  ]\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "10. Repuesto: otra cosecha si ya usaste la 01",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/harvest",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"responsable\": \"Ana Félix\",\n  \"fechaCosecha\": \"2026-12-02\",\n  \"detalles\": [\n    {\n      \"idCultivo\": 47,\n      \"kilosOptimos\": 800,\n      \"kilosMerma\": 30\n    },\n    {\n      \"idCultivo\": 48,\n      \"kilosOptimos\": 600,\n      \"kilosMerma\": 25\n    }\n  ]\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Ciclo completo: parcela → cultivo → cosecha",
+   "item": [
+    {
+     "name": "1. Siembra en tu parcela. **Cambia `idParcela`** por el id de tu parcela. Copia `idCultivo`",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/cultivos",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"idParcela\": \"{{parcelaId}}\",\n  \"nombre\": \"Palta Sustentacion\",\n  \"tipoCultivo\": \"Palta\",\n  \"frecuenciaRiegoDias\": 3,\n  \"temperaturaIdeal\": 22.0,\n  \"fechaSiembra\": \"2026-11-01\",\n  \"requiereSombra\": false,\n  \"observaciones\": \"Demo\",\n  \"estado\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('id', pm.response.json()['idCultivo']);",
+         "pm.collectionVariables.set('cultivoId', pm.response.json()['idCultivo']);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "2. La parcela quedó `enUso: true` y con `cultivoActual`",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/parcelas/{{parcelaId}}"
+     }
+    },
+    {
+     "name": "3. Otra siembra en la misma parcela: la rechaza",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/cultivos",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"idParcela\": \"{{parcelaId}}\",\n  \"nombre\": \"Cafe Sustentacion\",\n  \"tipoCultivo\": \"Palta\",\n  \"frecuenciaRiegoDias\": 3,\n  \"temperaturaIdeal\": 22.0,\n  \"fechaSiembra\": \"2026-11-01\",\n  \"requiereSombra\": false,\n  \"observaciones\": \"Demo\",\n  \"estado\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "4. Editar cultivo",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/cultivos/{{id}}",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"idParcela\": \"{{parcelaId}}\",\n  \"nombre\": \"Palta Sustentacion\",\n  \"tipoCultivo\": \"Palta\",\n  \"frecuenciaRiegoDias\": 5,\n  \"temperaturaIdeal\": 22.0,\n  \"fechaSiembra\": \"2026-11-01\",\n  \"requiereSombra\": false,\n  \"observaciones\": \"Editado en vivo\",\n  \"estado\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "5. El cultivo está en activos",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/cultivos/estado/true"
+     }
+    },
+    {
+     "name": "6. Cosecha. **Cambia `idCultivo`** por el tuyo",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/harvest",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"responsable\": \"Ana Félix\",\n  \"fechaCosecha\": \"2026-12-02\",\n  \"detalles\": [\n    {\n      \"idCultivo\": {{cultivoId}},\n      \"kilosOptimos\": 900,\n      \"kilosMerma\": 50\n    }\n  ]\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "7. El cultivo pasó a eliminados",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/cultivos/estado/false"
+     }
+    },
+    {
+     "name": "8. La parcela quedó libre: `enUso: false`",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/parcelas/{{parcelaId}}"
+     }
+    },
+    {
+     "name": "9. Cosecharlo otra vez: lo rechaza",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/harvest",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"responsable\": \"Ana Félix\",\n  \"fechaCosecha\": \"2026-12-02\",\n  \"detalles\": [\n    {\n      \"idCultivo\": {{cultivoId}},\n      \"kilosOptimos\": 900,\n      \"kilosMerma\": 50\n    }\n  ]\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "10. La misma parcela acepta un cultivo nuevo",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/cultivos",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"idParcela\": \"{{parcelaId}}\",\n  \"nombre\": \"Cafe Sustentacion\",\n  \"tipoCultivo\": \"Palta\",\n  \"frecuenciaRiegoDias\": 3,\n  \"temperaturaIdeal\": 22.0,\n  \"fechaSiembra\": \"2026-11-01\",\n  \"requiereSombra\": false,\n  \"observaciones\": \"Demo\",\n  \"estado\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

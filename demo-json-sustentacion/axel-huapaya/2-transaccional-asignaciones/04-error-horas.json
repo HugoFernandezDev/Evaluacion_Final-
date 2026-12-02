@@ -1,0 +1,11 @@
+{
+  "idActividad": 1,
+  "horasTrabajadas": 0,
+  "observacion": "Demo Axel",
+  "detalles": [
+    {
+      "idUsuario": "USR-OPE-062",
+      "costoManoObra": 60
+    }
+  ]
+}

@@ -1,0 +1,356 @@
+{
+ "info": {
+  "name": "AgroPacayales - Hugo Fernández",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "base",
+   "value": "http://IP_BACKEND1:30001"
+  },
+  {
+   "key": "id",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "Insumos",
+   "item": [
+    {
+     "name": "1. Crear. Copia el `id` de la respuesta",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/insumos",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"nombre\": \"Biofertilizante Sustentacion Hugo\",\n  \"descripcion\": \"Fertilizante foliar para demo\",\n  \"precio\": 65.5,\n  \"stock\": 40,\n  \"unidadMedida\": \"L\",\n  \"tipoInsumo\": \"FERTILIZANTE\",\n  \"proveedor\": \"AgroK\",\n  \"presentacion\": \"Galon 4L\",\n  \"estado\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('id', pm.response.json()['id']);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "2. Ver lo creado",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/insumos/{{id}}"
+     }
+    },
+    {
+     "name": "3. Listar todos",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/insumos"
+     }
+    },
+    {
+     "name": "4. Editar",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/insumos/{{id}}",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"nombre\": \"Biofertilizante Sustentacion Hugo\",\n  \"descripcion\": \"Editado en vivo\",\n  \"precio\": 70.0,\n  \"stock\": 0,\n  \"unidadMedida\": \"L\",\n  \"tipoInsumo\": \"FERTILIZANTE\",\n  \"proveedor\": \"AgroK\",\n  \"presentacion\": \"Galon 4L\",\n  \"estado\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "5. Eliminar (lógico: `estado=false`)",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/insumos/{{id}}/eliminar"
+     }
+    },
+    {
+     "name": "6. Listar inactivos",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/insumos/estado/false"
+     }
+    },
+    {
+     "name": "7. Restaurar",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/insumos/{{id}}/restaurar"
+     }
+    },
+    {
+     "name": "8. Precio negativo",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/insumos",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"nombre\": \"Biofertilizante Sustentacion Hugo\",\n  \"descripcion\": \"Fertilizante foliar para demo\",\n  \"precio\": -5,\n  \"stock\": 40,\n  \"unidadMedida\": \"L\",\n  \"tipoInsumo\": \"FERTILIZANTE\",\n  \"proveedor\": \"AgroK\",\n  \"presentacion\": \"Galon 4L\",\n  \"estado\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "9. Repetido: lo rechaza",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/insumos",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"nombre\": \"Biofertilizante Sustentacion Hugo\",\n  \"descripcion\": \"Editado en vivo\",\n  \"precio\": 70.0,\n  \"stock\": 0,\n  \"unidadMedida\": \"L\",\n  \"tipoInsumo\": \"FERTILIZANTE\",\n  \"proveedor\": \"AgroK\",\n  \"presentacion\": \"Galon 4L\",\n  \"estado\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Actividades de cultivo",
+   "item": [
+    {
+     "name": "1. Cabecera + detalle. Nombre y precio del insumo salen de MongoDB. Copia el id",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/actividades-cultivos",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"idCultivo\": 1,\n  \"tipoActividad\": \"FERTIRRIEGO NUTRICIONAL\",\n  \"descripcion\": \"Demo Hugo\",\n  \"detalles\": [\n    {\n      \"idInsumo\": \"INS-PEST-006\",\n      \"cantidad\": 2\n    }\n  ]\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('id', pm.response.json()['idActividad']);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "2. Ver con detalles",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/actividades-cultivos/{{id}}"
+     }
+    },
+    {
+     "name": "3. Listar con detalles",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/actividades-cultivos"
+     }
+    },
+    {
+     "name": "4. Editar",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/actividades-cultivos/{{id}}",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"idCultivo\": 1,\n  \"tipoActividad\": \"FERTIRRIEGO NUTRICIONAL\",\n  \"descripcion\": \"Editado en vivo\",\n  \"detalles\": [\n    {\n      \"idInsumo\": \"INS-PEST-006\",\n      \"cantidad\": 3\n    }\n  ]\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "5. Eliminar (lógico)",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/actividades-cultivos/{{id}}/eliminar"
+     }
+    },
+    {
+     "name": "6. Restaurar",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/actividades-cultivos/{{id}}/restaurar"
+     }
+    },
+    {
+     "name": "7. Finalizar: descuenta el stock en MongoDB",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/actividades-cultivos/{{id}}/finalizar"
+     }
+    },
+    {
+     "name": "8. Políglota: insumo que no existe en MongoDB",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/actividades-cultivos",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"idCultivo\": 1,\n  \"tipoActividad\": \"FERTIRRIEGO NUTRICIONAL\",\n  \"descripcion\": \"Demo Hugo\",\n  \"detalles\": [\n    {\n      \"idInsumo\": \"INS-XXX-999\",\n      \"cantidad\": 1\n    }\n  ]\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "9. Stock insuficiente",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/actividades-cultivos",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"idCultivo\": 1,\n  \"tipoActividad\": \"FERTIRRIEGO NUTRICIONAL\",\n  \"descripcion\": \"Demo Hugo\",\n  \"detalles\": [\n    {\n      \"idInsumo\": \"INS-PEST-006\",\n      \"cantidad\": 999999\n    }\n  ]\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

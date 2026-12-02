@@ -1,0 +1,16 @@
+{
+  "responsable": "Ana Félix",
+  "fechaCosecha": "2026-12-02",
+  "detalles": [
+    {
+      "idCultivo": 47,
+      "kilosOptimos": 800,
+      "kilosMerma": 30
+    },
+    {
+      "idCultivo": 48,
+      "kilosOptimos": 600,
+      "kilosMerma": 25
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "nombre": "Biofertilizante Sustentacion Hugo",
+  "descripcion": "Editado en vivo",
+  "precio": 70.0,
+  "stock": 0,
+  "unidadMedida": "L",
+  "tipoInsumo": "FERTILIZANTE",
+  "proveedor": "AgroK",
+  "presentacion": "Galon 4L",
+  "estado": true
+}

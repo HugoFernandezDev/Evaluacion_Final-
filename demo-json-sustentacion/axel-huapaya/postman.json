@@ -1,0 +1,343 @@
+{
+ "info": {
+  "name": "AgroPacayales - Axel Huapaya",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "base",
+   "value": "http://IP_BACKEND1:30001"
+  },
+  {
+   "key": "id",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "Usuarios",
+   "item": [
+    {
+     "name": "1. Crear. Copia el `id` de la respuesta",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/usuarios",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"nombre\": \"Axel\",\n  \"apellido\": \"Sustentacion\",\n  \"correo\": \"axel.sustentacion@agro.com\",\n  \"password\": \"Password123!\",\n  \"rol\": \"OPERARIO\",\n  \"fechaNacimiento\": \"2000-05-15\",\n  \"fechaContratacion\": \"2026-01-10\",\n  \"estado\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('id', pm.response.json()['id']);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "2. Ver lo creado",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/usuarios/{{id}}"
+     }
+    },
+    {
+     "name": "3. Listar todos",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/usuarios"
+     }
+    },
+    {
+     "name": "4. Editar",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/usuarios/{{id}}",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"nombre\": \"Axel\",\n  \"apellido\": \"Sustentacion Editado\",\n  \"correo\": \"axel.sustentacion@agro.com\",\n  \"password\": \"Password123!\",\n  \"rol\": \"SUPERVISOR\",\n  \"fechaNacimiento\": \"2000-05-15\",\n  \"fechaContratacion\": \"2026-01-10\",\n  \"estado\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "5. Eliminar (lógico: `estado=false`)",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/usuarios/{{id}}/eliminar"
+     }
+    },
+    {
+     "name": "6. Listar inactivos",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/usuarios/estado/false"
+     }
+    },
+    {
+     "name": "7. Restaurar",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/usuarios/{{id}}/restaurar"
+     }
+    },
+    {
+     "name": "8. Correo con formato inválido",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/usuarios",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"nombre\": \"Axel\",\n  \"apellido\": \"Sustentacion\",\n  \"correo\": \"correo-malo\",\n  \"password\": \"Password123!\",\n  \"rol\": \"OPERARIO\",\n  \"fechaNacimiento\": \"2000-05-15\",\n  \"fechaContratacion\": \"2026-01-10\",\n  \"estado\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "9. Repetido: lo rechaza",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/usuarios",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"nombre\": \"Axel\",\n  \"apellido\": \"Sustentacion Editado\",\n  \"correo\": \"axel.sustentacion@agro.com\",\n  \"password\": \"Password123!\",\n  \"rol\": \"SUPERVISOR\",\n  \"fechaNacimiento\": \"2000-05-15\",\n  \"fechaContratacion\": \"2026-01-10\",\n  \"estado\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Asignaciones de trabajadores",
+   "item": [
+    {
+     "name": "1. Cabecera + detalle. `idUsuario` viene de MongoDB. Copia el id",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/asignaciones-trabajadores",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"idActividad\": 1,\n  \"horasTrabajadas\": 4,\n  \"observacion\": \"Demo Axel\",\n  \"detalles\": [\n    {\n      \"idUsuario\": \"USR-OPE-062\",\n      \"costoManoObra\": 60\n    }\n  ]\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('id', pm.response.json()['idAsignacionCabecera']);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "2. Ver con detalles",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/asignaciones-trabajadores/{{id}}"
+     }
+    },
+    {
+     "name": "3. Listar con detalles",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/asignaciones-trabajadores"
+     }
+    },
+    {
+     "name": "4. Editar",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/asignaciones-trabajadores/{{id}}",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"idActividad\": 1,\n  \"horasTrabajadas\": 6,\n  \"observacion\": \"Editado en vivo\",\n  \"detalles\": [\n    {\n      \"idUsuario\": \"USR-OPE-062\",\n      \"costoManoObra\": 60\n    }\n  ]\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "5. Eliminar (lógico)",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/asignaciones-trabajadores/{{id}}/eliminar"
+     }
+    },
+    {
+     "name": "6. Restaurar",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/asignaciones-trabajadores/{{id}}/restaurar"
+     }
+    },
+    {
+     "name": "7. Políglota: usuario que no existe en MongoDB",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/asignaciones-trabajadores",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"idActividad\": 1,\n  \"horasTrabajadas\": 4,\n  \"observacion\": \"Demo Axel\",\n  \"detalles\": [\n    {\n      \"idUsuario\": \"USR-XXX-999\",\n      \"costoManoObra\": 60\n    }\n  ]\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "8. Horas en 0",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/api/asignaciones-trabajadores",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"idActividad\": 1,\n  \"horasTrabajadas\": 0,\n  \"observacion\": \"Demo Axel\",\n  \"detalles\": [\n    {\n      \"idUsuario\": \"USR-OPE-062\",\n      \"costoManoObra\": 60\n    }\n  ]\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+  "nombre": "Axel",
+  "apellido": "Sustentacion Editado",
+  "correo": "axel.sustentacion@agro.com",
+  "password": "Password123!",
+  "rol": "SUPERVISOR",
+  "fechaNacimiento": "2000-05-15",
+  "fechaContratacion": "2026-01-10",
+  "estado": true
+}

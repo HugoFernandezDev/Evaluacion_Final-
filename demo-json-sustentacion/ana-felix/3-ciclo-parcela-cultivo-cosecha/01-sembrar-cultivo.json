@@ -1,0 +1,11 @@
+{
+  "idParcela": "PARC-GEN-000",
+  "nombre": "Palta Sustentacion",
+  "tipoCultivo": "Palta",
+  "frecuenciaRiegoDias": 3,
+  "temperaturaIdeal": 22.0,
+  "fechaSiembra": "2026-11-01",
+  "requiereSombra": false,
+  "observaciones": "Demo",
+  "estado": true
+}

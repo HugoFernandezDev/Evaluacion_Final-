@@ -1,0 +1,11 @@
+{
+  "idCultivo": 1,
+  "tipoActividad": "FERTIRRIEGO NUTRICIONAL",
+  "descripcion": "Editado en vivo",
+  "detalles": [
+    {
+      "idInsumo": "INS-PEST-006",
+      "cantidad": 3
+    }
+  ]
+}

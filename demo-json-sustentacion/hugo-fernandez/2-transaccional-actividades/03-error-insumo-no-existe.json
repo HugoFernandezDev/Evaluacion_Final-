@@ -1,0 +1,11 @@
+{
+  "idCultivo": 1,
+  "tipoActividad": "FERTIRRIEGO NUTRICIONAL",
+  "descripcion": "Demo Hugo",
+  "detalles": [
+    {
+      "idInsumo": "INS-XXX-999",
+      "cantidad": 1
+    }
+  ]
+}

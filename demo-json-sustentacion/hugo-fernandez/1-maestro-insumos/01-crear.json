@@ -1,0 +1,11 @@
+{
+  "nombre": "Biofertilizante Sustentacion Hugo",
+  "descripcion": "Fertilizante foliar para demo",
+  "precio": 65.5,
+  "stock": 40,
+  "unidadMedida": "L",
+  "tipoInsumo": "FERTILIZANTE",
+  "proveedor": "AgroK",
+  "presentacion": "Galon 4L",
+  "estado": true
+}

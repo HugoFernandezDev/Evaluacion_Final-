@@ -1,0 +1,11 @@
+{
+  "idCultivo": 1,
+  "tipoActividad": "FERTIRRIEGO NUTRICIONAL",
+  "descripcion": "Demo Hugo",
+  "detalles": [
+    {
+      "idInsumo": "INS-PEST-006",
+      "cantidad": 999999
+    }
+  ]
+}
