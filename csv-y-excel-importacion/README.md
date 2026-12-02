@@ -25,6 +25,8 @@ Esta carpeta contiene los archivos **CSV** y **Excel (`.xlsx`)** listos para imp
   `nombre, apellido, correo, password, rol, fechaNacimiento, fechaContratacion`
 - **Ana-Parcelas (10 columnas):**
   `nombre, ubicacion, areaHectareas, tipoSuelo, responsable, estadoRiego, fechaUltimaSiembra, produccionEstimada, cultivoActual, observaciones`
+  - `cultivoActual` va **vacío**: el sistema lo llena al sembrar un cultivo. La columna se conserva porque el importador espera 10.
+  - `responsable` es el nombre completo de un usuario existente.
 
 ## Cómo importar en Swagger UI (Backend 1)
 1. Abre `http://localhost:8081/swagger-ui.html` (o tu URL en AWS).

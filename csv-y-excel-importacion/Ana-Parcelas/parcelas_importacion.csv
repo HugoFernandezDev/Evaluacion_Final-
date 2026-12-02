@@ -1,16 +1,16 @@
 ﻿nombre,ubicacion,areaHectareas,tipoSuelo,responsable,estadoRiego,fechaUltimaSiembra,produccionEstimada,cultivoActual,observaciones
-Fundo Pacayal Norte - Bloque C01,Valle Cañete Norte Km 118 GPS -13.06710 / -76.38020,14.50,Franco,Ana Félix,Completo,2025-02-10,32000 kg,Palta Hass Exportación,Riego por goteo sectorizado con sensores de humedad
-Fundo Pacayal Norte - Bloque C02,Valle Cañete Norte Km 119 GPS -13.06825 / -76.38115,11.20,Franco Arenoso,Hugo Fernández,Completo,2025-02-22,24500 kg,Arándano Biloxi,Camellones con sustrato orgánico y fertirriego
-Fundo Pacayal Norte - Bloque C03,Valle Cañete Norte Km 120 GPS -13.06940 / -76.38205,16.80,Arcilloso,Axel Huapaya,En Proceso,2025-03-05,38000 kg,Mandarina W. Murcott,Drenaje subterráneo optimizado para campaña 2026
-Fundo Pacayal Centro - Bloque C04,Valle Cañete Centro Km 121 GPS -13.07310 / -76.38420,9.75,Arenoso,Sofía Fernández,Completo,2025-03-18,19500 kg,Espárrago Verde UC-157,Cosecha escalonada con control de riego diario
-Fundo Pacayal Centro - Bloque C05,Valle Cañete Centro Km 122 GPS -13.07435 / -76.38510,13.40,Franco Limoso,Ana Félix,Completo,2025-04-02,29800 kg,Uva de Mesa Red Globe,Parronal español con malla cortaviento
-Fundo Pacayal Centro - Bloque C06,Valle Cañete Centro Km 123 GPS -13.07550 / -76.38600,18.20,Franco,Hugo Fernández,En Proceso,2025-04-14,41000 kg,Palta Hass Exportación,Plantación de alta densidad con poda técnica
-Fundo Pacayal Sur - Bloque C07,Valle Cañete Sur Km 125 GPS -13.07915 / -76.38790,12.60,Franco Arenoso,Valeria Quispe,Completo,2025-05-01,26400 kg,Arándano Ventura,Instalación de doble línea de goteo autocompensado
-Fundo Pacayal Sur - Bloque C08,Valle Cañete Sur Km 126 GPS -13.08030 / -76.38885,15.10,Arcilloso,Diego Ramos,Pendiente,2025-05-16,31200 kg,Pecano Mahan,Programado mantenimiento de válvula principal
-Fundo Pacayal Sur - Bloque C09,Valle Cañete Sur Km 127 GPS -13.08145 / -76.38970,10.80,Arenoso,Ana Félix,Completo,2025-06-03,21800 kg,Espárrago Verde Atlas,Suelo nivelado con láser para uniformidad hídrica
-Fundo Pacayal Lomas - Bloque C10,Sector Lomas Altas Km 116 GPS -13.06420 / -76.37540,17.40,Franco Limoso,Axel Huapaya,Completo,2025-06-20,39500 kg,Mandarina Tango,Fruta sin semillas orientada a mercado europeo
-Fundo Pacayal Lomas - Bloque C11,Sector Lomas Altas Km 117 GPS -13.06535 / -76.37625,8.90,Franco,Sofía Fernández,En Proceso,2025-07-08,18200 kg,Uva Sweet Globe,En fase de formación de brazos y brotación
-Fundo Pacayal Lomas - Bloque C12,Sector Lomas Altas Km 118 GPS -13.06650 / -76.37710,14.00,Franco Arenoso,Hugo Fernández,Completo,2025-07-24,30500 kg,Palta Fuerte,Árboles polinizadores intercalados al 10 por ciento
-Fundo San Isidro - Bloque C13,Sector San Isidro Km 128 GPS -13.07180 / -76.37260,11.50,Arcilloso,Valeria Quispe,Pendiente,2025-08-11,23000 kg,Pecano Stuart,En espera de calibración de caudalímetros
-Fundo San Isidro - Bloque C14,Sector San Isidro Km 129 GPS -13.07295 / -76.37345,16.30,Franco,Ana Félix,Completo,2025-09-02,36200 kg,Palta Hass Exportación,Certificación GlobalGAP vigente en parcela
-Fundo San Isidro - Bloque C15,Sector San Isidro Km 130 GPS -13.07410 / -76.37430,12.90,Franco Limoso,Axel Huapaya,En Proceso,2025-09-19,27500 kg,Mandarina W. Murcott,Monitoreo semanal de trampa de mosca de la fruta
+Fundo Pacayal Norte - Bloque C01,Valle Cañete Norte Km 118 GPS -13.06710 / -76.38020,14.50,Franco,Ana Félix,Completo,2025-02-10,32000 kg,,Riego por goteo sectorizado con sensores de humedad
+Fundo Pacayal Norte - Bloque C02,Valle Cañete Norte Km 119 GPS -13.06825 / -76.38115,11.20,Franco Arenoso,Hugo Fernández,Completo,2025-02-22,24500 kg,,Camellones con sustrato orgánico y fertirriego
+Fundo Pacayal Norte - Bloque C03,Valle Cañete Norte Km 120 GPS -13.06940 / -76.38205,16.80,Arcilloso,Axel Huapaya,En Proceso,2025-03-05,38000 kg,,Drenaje subterráneo optimizado para campaña 2026
+Fundo Pacayal Centro - Bloque C04,Valle Cañete Centro Km 121 GPS -13.07310 / -76.38420,9.75,Arenoso,Ana Félix,Completo,2025-03-18,19500 kg,,Cosecha escalonada con control de riego diario
+Fundo Pacayal Centro - Bloque C05,Valle Cañete Centro Km 122 GPS -13.07435 / -76.38510,13.40,Franco Limoso,Ana Félix,Completo,2025-04-02,29800 kg,,Parronal español con malla cortaviento
+Fundo Pacayal Centro - Bloque C06,Valle Cañete Centro Km 123 GPS -13.07550 / -76.38600,18.20,Franco,Hugo Fernández,En Proceso,2025-04-14,41000 kg,,Plantación de alta densidad con poda técnica
+Fundo Pacayal Sur - Bloque C07,Valle Cañete Sur Km 125 GPS -13.07915 / -76.38790,12.60,Franco Arenoso,Hugo Fernández,Completo,2025-05-01,26400 kg,,Instalación de doble línea de goteo autocompensado
+Fundo Pacayal Sur - Bloque C08,Valle Cañete Sur Km 126 GPS -13.08030 / -76.38885,15.10,Arcilloso,Axel Huapaya,Pendiente,2025-05-16,31200 kg,,Programado mantenimiento de válvula principal
+Fundo Pacayal Sur - Bloque C09,Valle Cañete Sur Km 127 GPS -13.08145 / -76.38970,10.80,Arenoso,Ana Félix,Completo,2025-06-03,21800 kg,,Suelo nivelado con láser para uniformidad hídrica
+Fundo Pacayal Lomas - Bloque C10,Sector Lomas Altas Km 116 GPS -13.06420 / -76.37540,17.40,Franco Limoso,Axel Huapaya,Completo,2025-06-20,39500 kg,,Fruta sin semillas orientada a mercado europeo
+Fundo Pacayal Lomas - Bloque C11,Sector Lomas Altas Km 117 GPS -13.06535 / -76.37625,8.90,Franco,Ana Félix,En Proceso,2025-07-08,18200 kg,,En fase de formación de brazos y brotación
+Fundo Pacayal Lomas - Bloque C12,Sector Lomas Altas Km 118 GPS -13.06650 / -76.37710,14.00,Franco Arenoso,Hugo Fernández,Completo,2025-07-24,30500 kg,,Árboles polinizadores intercalados al 10 por ciento
+Fundo San Isidro - Bloque C13,Sector San Isidro Km 128 GPS -13.07180 / -76.37260,11.50,Arcilloso,Hugo Fernández,Pendiente,2025-08-11,23000 kg,,En espera de calibración de caudalímetros
+Fundo San Isidro - Bloque C14,Sector San Isidro Km 129 GPS -13.07295 / -76.37345,16.30,Franco,Ana Félix,Completo,2025-09-02,36200 kg,,Certificación GlobalGAP vigente en parcela
+Fundo San Isidro - Bloque C15,Sector San Isidro Km 130 GPS -13.07410 / -76.37430,12.90,Franco Limoso,Axel Huapaya,En Proceso,2025-09-19,27500 kg,,Monitoreo semanal de trampa de mosca de la fruta
