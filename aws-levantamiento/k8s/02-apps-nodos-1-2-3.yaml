@@ -1,0 +1,122 @@
+# NODO 1 - FRONTEND
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: frontend, namespace: agropacayales-namespace, labels: {app: frontend, tier: web}}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: frontend}}
+  template:
+    metadata: {labels: {app: frontend, tier: web}}
+    spec:
+      enableServiceLinks: false
+      nodeSelector: {role: frontend}
+      tolerations:
+        - {key: role, operator: Equal, value: frontend, effect: NoSchedule}
+      containers:
+        - name: frontend
+          image: @@DOCKER_USER@@/agropacayales-frontend:@@TAG@@
+          ports: [{containerPort: 80}]
+          readinessProbe: {httpGet: {path: /, port: 80}, periodSeconds: 5}
+          resources: {requests: {cpu: 100m, memory: 64Mi}, limits: {cpu: 500m, memory: 256Mi}}
+        - name: nginx-metrics
+          image: nginx/nginx-prometheus-exporter:1.4.0
+          args: ["--nginx.scrape-uri=http://127.0.0.1:8080/stub_status"]
+          ports: [{containerPort: 9113}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: frontend, namespace: agropacayales-namespace, labels: {app: frontend}}
+spec:
+  type: NodePort
+  selector: {app: frontend}
+  ports:
+    - {name: http, port: 80, targetPort: 80, nodePort: 30000}
+    - {name: metrics, port: 9113, targetPort: 9113}
+---
+# NODO 2 - BACKEND 1 TRANSACCIONAL
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: backend-transaccional, namespace: agropacayales-namespace, labels: {app: backend-transaccional, tier: api}}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: backend-transaccional}}
+  template:
+    metadata: {labels: {app: backend-transaccional, tier: api}}
+    spec:
+      enableServiceLinks: false
+      nodeSelector: {role: backend1}
+      tolerations:
+        - {key: role, operator: Equal, value: backend1, effect: NoSchedule}
+      containers:
+        - name: backend-transaccional
+          image: @@DOCKER_USER@@/agropacayales-backend:@@TAG@@
+          ports: [{containerPort: 8081}]
+          env:
+            - {name: JAVA_TOOL_OPTIONS, value: "-Xms256m -Xmx768m -Xss512k"}
+          envFrom: &env
+            - configMapRef: {name: agro-config}
+            # agro-db lo crea el master cuando RDS y MongoDB ya estan cargados: hasta
+            # entonces el pod espera con la imagen ya descargada.
+            - configMapRef: {name: agro-db}
+            - secretRef: {name: agro-secrets}
+          startupProbe: {httpGet: {path: /api-docs, port: 8081}, periodSeconds: 5, timeoutSeconds: 5, failureThreshold: 60}
+          readinessProbe: {httpGet: {path: /api-docs, port: 8081}, periodSeconds: 10, timeoutSeconds: 5}
+          resources: {requests: {cpu: 250m, memory: 512Mi}, limits: {cpu: 1500m, memory: 1300Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: backend-transaccional, namespace: agropacayales-namespace, labels: {app: backend-transaccional}}
+spec:
+  type: NodePort
+  selector: {app: backend-transaccional}
+  ports:
+    - {name: http, port: 8081, targetPort: 8081, nodePort: 30001}
+---
+# NODO 3 - BACKEND 2 ANALITICO (API Flask + consumidor Kafka/Pandas)
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: backend-analitico, namespace: agropacayales-namespace, labels: {app: backend-analitico, tier: analytics}}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: backend-analitico}}
+  template:
+    metadata: {labels: {app: backend-analitico, tier: analytics}}
+    spec:
+      enableServiceLinks: false
+      nodeSelector: {role: backend2}
+      tolerations:
+        - {key: role, operator: Equal, value: backend2, effect: NoSchedule}
+      containers:
+        - name: backend-analitico
+          image: @@DOCKER_USER@@/agropacayales-backend-analitico:@@TAG@@
+          command: ["gunicorn", "-w", "1", "--threads", "8", "-b", "0.0.0.0:5000", "wsgi:app"]
+          ports: [{containerPort: 5000}]
+          envFrom: &env
+            - configMapRef: {name: agro-config}
+            # agro-db lo crea el master cuando RDS y MongoDB ya estan cargados: hasta
+            # entonces el pod espera con la imagen ya descargada.
+            - configMapRef: {name: agro-db}
+            - secretRef: {name: agro-secrets}
+          startupProbe: {httpGet: {path: /health, port: 5000}, periodSeconds: 5, timeoutSeconds: 10, failureThreshold: 60}
+          readinessProbe: {httpGet: {path: /health, port: 5000}, periodSeconds: 15, timeoutSeconds: 10}
+          resources: {requests: {cpu: 200m, memory: 256Mi}, limits: {cpu: 800m, memory: 700Mi}}
+        - name: kafka-consumer
+          image: @@DOCKER_USER@@/agropacayales-backend-analitico:@@TAG@@
+          command: ["python", "-m", "app.kafka_consumer"]
+          ports: [{containerPort: 9101}]
+          envFrom: *env
+          resources: {requests: {cpu: 100m, memory: 128Mi}, limits: {cpu: 500m, memory: 400Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: backend-analitico, namespace: agropacayales-namespace, labels: {app: backend-analitico}}
+spec:
+  type: NodePort
+  selector: {app: backend-analitico}
+  ports:
+    - {name: http, port: 5000, targetPort: 5000, nodePort: 30002}
+    - {name: consumer, port: 9101, targetPort: 9101}
+---

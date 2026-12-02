@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: Namespace
+metadata: {name: agropacayales-namespace}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: agro-config, namespace: agropacayales-namespace}
+data:
+  SPRING_PROFILES_ACTIVE: "cloud"
+  SERVER_PORT: "8081"
+  SQL_PORT: "1433"
+  SQL_DATABASE: "agropacayales_db"
+  SQL_USERNAME: "agroadm"
+  SQL_USER: "agroadm"
+  R2DBC_POOL_SIZE: "1"
+  MONGO_DATABASE: "agropacayales_db"
+  SECURITY_ENFORCE: "false"
+  ANALYTICS_URL: "http://backend-analitico:5000"
+  ANALYTICS_EVENTS_ENABLED: "true"
+  KAFKA_ENABLED: "true"
+  KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+  KAFKA_TOPIC: "agropacayales-business-events"
+  KAFKA_RESULTS_TOPIC: "agropacayales-analytics-results"
+  FLASK_PORT: "5000"
+  FLASK_ENV: "production"
+  FLASK_DEBUG: "False"
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: agro-secrets, namespace: agropacayales-namespace}
+type: Opaque
+stringData:
+  SQL_PASSWORD: "@@SQL_PASS@@"
+  MONGO_URI: "mongodb://admin:@@MONGO_PASS@@@@@MONGO_IP@@:27017/agropacayales_db?authSource=admin"
+  JWT_SECRET: "@@JWT_SECRET@@"
+  GRAFANA_PASS: "@@SQL_PASS@@"
