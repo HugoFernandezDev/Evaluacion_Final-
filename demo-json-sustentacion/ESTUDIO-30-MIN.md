@@ -7,6 +7,9 @@
 | 13–19 | 3. Demos en vivo |
 | 19–26 | 4. Criterios y examen rápido |
 | 26–30 | 5. Dónde está el código, y tu `RUTAS.md` |
+| Antes de exponer | 6. Rúbrica completa: qué mostrar y qué decir |
+
+**Cómo leer este cuadro:** la izquierda dice cuántos minutos dedicar y la derecha qué parte leer. Empieza arriba y baja. Si un cuadro te cuesta, lee solo el párrafo que está debajo: explica lo mismo con palabras.
 
 Primero entiende la comparación y luego di con tus palabras lo que está en **Dilo así**. No lo memorices todo.
 
@@ -18,7 +21,9 @@ Tu carpeta: [Ana](ana-felix/RUTAS.md) · [Axel](axel-huapaya/RUTAS.md) · [Hugo]
 | Axel Huapaya | Usuarios `/api/usuarios` | Asignaciones `/api/asignaciones-trabajadores` | Personal `/api/v1/analytics/personal/…` |
 | Hugo Fernández | Insumos `/api/insumos` | Actividades `/api/actividades-cultivos` | Campo `/api/v1/analytics/campo/…` |
 
-Cultivos y fichas de campo son compartidos. Los transaccionales usan `idCultivo` 1 y 2, `idActividad` 1, `INS-PEST-006` y `USR-OPE-062`, que vienen en los datos semilla. Si los borraste, cámbialos por otro id de la lista.
+**Cómo leer este cuadro:** busca tu nombre y lee hacia la derecha. El **maestro** es lo que se registra primero (datos base) y vive en MongoDB. El **transaccional** es lo que pasa en el campo usando esos datos y vive en SQL Server. Por ejemplo: Ana registra una parcela y después una cosecha.
+
+Cultivos y fichas de campo son compartidos. Los JSON usan datos semilla: `idCultivo` 49 y 50 (cosechas de Ana; 47 y 48 de repuesto), `idCultivo` 1 (Hugo), `idActividad` 1 (Axel), `INS-PEST-006` y `USR-OPE-062`. Si los borraste, cámbialos por otro id de la lista.
 
 ## 1. El sistema, explicado fácil
 
@@ -40,6 +45,8 @@ Imagina que AgroPacayales es **un restaurante muy ordenado**.
 | El terreno y los locales alquilados | **AWS** | Nos presta computadoras por internet |
 | El plano para construir todo igual siempre | **CloudFormation** | Archivo que crea toda la infraestructura |
 
+**Cómo leer este cuadro:** la primera columna es algo que ya conoces; la segunda, su nombre técnico; la tercera, para qué sirve. Dilo en orden: "la caja fuerte es SQL Server y guarda las transacciones". Si te preguntan por Kafka, piensa primero en *el buzón* y después di la respuesta técnica. Ninguna pieza trabaja sola: la web recibe, Spring revisa, las bases guardan, Kafka avisa y Flask cuenta.
+
 ### 1.2 Palabras que debes saber
 
 | Palabra | Explicación fácil |
@@ -60,6 +67,8 @@ Imagina que AgroPacayales es **un restaurante muy ordenado**.
 | **Maestro** | Datos base que se reutilizan (un usuario, un insumo) |
 | **Transaccional** | Algo que ocurrió (una cosecha, una asignación) y usa los maestros |
 | **Eliminado lógico** | No se borra: se marca como inactivo y se puede restaurar |
+
+**Cómo leer este cuadro:** es un diccionario. No hace falta memorizarlo: léelo una vez y vuelve cuando aparezca una palabra rara. Las cinco más importantes son **contenedor, pod, nodo, endpoint y JSON**. Un nodo (computadora) tiene pods (cajas) y cada pod tiene contenedores (programas). Tú llenas un JSON (formulario) y lo envías a un endpoint (ventanilla).
 
 **Métodos:** `GET` = mirar · `POST` = crear · `PUT` = reemplazar los datos · `PATCH` = cambiar una parte · `DELETE` = borrar.
 
@@ -100,6 +109,8 @@ Prometheus mide todo mientras tanto → Grafana lo muestra
 | EC2 aparte | MongoDB | 27017 |
 | RDS | SQL Server Express | 1433 |
 
+**Cómo leer este cuadro:** cada fila es una computadora. La columna 2 dice qué programa vive ahí y la 3 la puerta para entrar. Para abrirlo escribes `http://IP:puerto`: la web es `:30000`, Spring `:30001`, Flask `:30002`, Prometheus `:30090` y Grafana `:30300`. MongoDB y RDS están aparte porque son las bases. El puerto 1433 siempre es SQL Server y el 27017 siempre es MongoDB.
+
 ## 2. Kafka, Prometheus, Grafana y aislamiento, explicado fácil
 
 ### 2.1 Kafka = el buzón
@@ -119,6 +130,8 @@ Prometheus mide todo mientras tanto → Grafana lo muestra
 | **Grupo** | El equipo que lee las cartas | `agropacayales-analytics-consumer` |
 | **LAG** | Cartas sin leer | 0 = está al día |
 | **KRaft** | El correo se organiza solo | No necesitamos otro programa llamado ZooKeeper |
+
+**Cómo leer este cuadro:** imagina el correo. Spring **escribe** la carta (productor), la deja en un **buzón** con nombre (tópico), cada carta recibe un **número** (offset) y Flask la **lee** (consumidor). Si Flask leyó hasta la carta 10 y hay 13, el LAG es 3: le faltan tres. Cuando llega a 0 está al día.
 
 Hay un segundo buzón, `agropacayales-analytics-results`, donde Flask deja el resumen que calculó Pandas.
 
@@ -145,6 +158,8 @@ Cada **10 segundos** visita a todos y pregunta: "¿Estás vivo? ¿Cuánta CPU y 
 | **Exporter** | Un traductor que muestra los números en el idioma de Prometheus |
 | **PromQL** | El idioma para preguntarle cosas |
 | **UP / DOWN** | Contestó / no contestó |
+
+**Cómo leer este cuadro:** lee "la palabra significa…". Todo se resume así: Prometheus hace una **visita** (scrape) a cada **objetivo** (target), anota **números** (métricas), y tú le **preguntas** con PromQL. Si el objetivo no contesta, queda DOWN y ya sabes dónde está el problema.
 
 Los traductores son: **node-exporter** (computadoras), **cAdvisor** (contenedores) y **kafka-exporter** (Kafka).
 
@@ -175,6 +190,8 @@ Imagina un colegio donde cada salón es una computadora.
 | Tu llave | **Toleration** | El permiso para entrar |
 | El vigilante de la puerta del colegio | **Security Group** | Decide qué conexiones de red entran |
 
+**Cómo leer este cuadro:** son cinco piezas para el mismo fin: que cada programa esté en su computadora. Primero pones el **letrero** al salón (label), luego el alumno tiene su **horario** (nodeSelector), la puerta está **cerrada** (taint) y solo entra quien tiene **llave** (toleration). El **vigilante** (Security Group) está afuera y revisa las conexiones de red, no los pods.
+
 **¿Por qué se necesitan los dos?** La llave (toleration) te deja entrar, pero no te obliga a ir. El horario (nodeSelector) te manda ahí, pero sin llave no entras. Juntos aseguran que **va ahí y que nadie más se mete**.
 
 **NoSchedule** = "no aceptes pods nuevos sin permiso".
@@ -188,6 +205,8 @@ Imagina un colegio donde cada salón es una computadora.
 | `cluster-sg` | A internet por 30000 (web), 30001 (Spring), 30002 (Flask), 30090 (Prometheus), 30300 (Grafana), 22 (SSH), y 1433/27017 para ver las bases |
 | `mongodb-sg` | A MongoDB (27017) **solo** desde el clúster |
 | `rds-sg` | A SQL Server (1433) **solo** desde el clúster |
+
+**Cómo leer este cuadro:** lee "este vigilante deja pasar a…". Lo importante es que las bases no dejan entrar a internet: solo al clúster. Es como una bóveda a la que solo entran los trabajadores del banco.
 
 Cuando conectas SSMS o Compass, hablas con el **master**, y él pasa la conexión a la base. Las bases no reciben internet directamente.
 
@@ -215,6 +234,8 @@ Línea 1: entra como administrador. Línea 2: dice dónde está la llave del cl�
 | `scale` | cambia cuántas copias hay |
 | `delete` | borra |
 | `rollout restart` | reinicia |
+
+**Cómo leer este cuadro:** es un traductor: izquierda es inglés, derecha lo que hace. Ejemplo: `kubectl get pods` = "muéstrame los pods". Si algo falla usa siempre este orden: `get` para ver cuál, `describe` para el motivo y `logs` para lo que dijo el programa.
 
 ### Demo 1 — Todo está vivo
 ```bash
@@ -291,6 +312,8 @@ Abre el puerto `30090` → **Status → Targets**: todos en `UP`. Luego, en la p
 | `sum by (instance) (node_memory_MemAvailable_bytes) / 1024 / 1024` | ¿Cuántos MB de memoria le quedan a cada una? |
 | `sum(kafka_consumergroup_lag) by (consumergroup)` | ¿Cuántas cartas faltan leer? |
 
+**Cómo leer este cuadro:** copia la izquierda en Prometheus; la derecha es la pregunta en español. No memorices la fórmula. Solo di qué mide y si el resultado es bueno: `up` en 1 es bueno, CPU muy alta es señal de carga y LAG en 0 es que Flask está al día.
+
 ### Demo 7 — Grafana
 Abre el puerto `30300` y déjalo en pantalla mientras haces la demo 2 o 3. **Di:** "Estos gráficos no los dibujamos a mano: salen de lo que Prometheus está midiendo ahora".
 
@@ -324,6 +347,8 @@ SELECT TOP 5 * FROM dbo.detalle_actividad ORDER BY 1 DESC;
 | **VPC** (IP públicas) | El barrio privado y sus direcciones | Red, Security Groups, IP | 21.90 |
 | **Total** | | | **233.75** |
 
+**Cómo leer este cuadro:** lee "EC2 es como alquilar computadoras, las usamos para… y cuestan…". Los tres primeros son cosas que alquilas (computadora, disco, base) y el último es la dirección para llegar a ellas. La suma es lo que pagaríamos si todo quedara prendido todo el mes. El detalle de la cuenta está en la sección 6.1.
+
 Es un **estimado** con todo prendido el mes completo. Si se apagan las EC2, baja su costo, pero los discos se siguen cobrando.
 
 - *¿Por qué RDS para SQL Server?* "AWS se encarga del mantenimiento del motor; nosotros solo usamos la base".
@@ -344,6 +369,8 @@ Es como una empresa con áreas:
 | `repository` | El archivador: habla con la base |
 | `model` | Cómo es cada dato guardado |
 
+**Cómo leer este cuadro:** sigue el camino de arriba hacia abajo: la recepción recibe, revisa el formulario, el jefe decide con las reglas y el archivador guarda. Ejemplo: la regla "no cosechar dos veces" está en `service`, porque es una decisión; guardar la fila está en `repository`.
+
 - *¿Por qué separarlo?* "Si cambia una regla, toco solo el service y no rompo lo demás".
 - *¿Qué es WebFlux?* "Un mozo que no se queda parado esperando la cocina: mientras sale un plato, atiende otra mesa. Por eso es **no bloqueante**".
 - *¿Qué es Mono y Flux?* "`Mono` es cero o un resultado; `Flux` es varios".
@@ -359,6 +386,8 @@ Políglota = habla varios idiomas. Nosotros usamos **dos tipos de base**.
 | Parcelas, usuarios, insumos, fichas de campo | Cultivos, cosechas, actividades, asignaciones |
 | Permite datos dentro de datos: `sistemaRiego` dentro de la parcela | Permite relaciones: una cosecha tiene varios detalles |
 | Flexible | Seguro para movimientos con varios pasos |
+
+**Cómo leer este cuadro:** compara izquierda y derecha, fila por fila. MongoDB es una **carpeta con fichas**: cada ficha puede tener datos dentro de datos. SQL Server es un **cuaderno cuadriculado**: todo va en su casilla y se relaciona. Usamos cada una para lo que hace mejor.
 
 **Ejemplo:** la asignación está en SQL Server y guarda `USR-OPE-062`. El usuario `USR-OPE-062` está en MongoDB.
 
@@ -382,6 +411,8 @@ Políglota = habla varios idiomas. Nosotros usamos **dos tipos de base**.
 | Listar | `GET` de tu ruta; la cabecera viene con sus detalles |
 | Importar | `POST /api/parcelas` (o `usuarios`, `insumos`) + `/importar/csv` o `/importar/excel`, campo `file` |
 | Exportar | `GET` de tu maestro + `/exportar/excel?estado=activos` o `/exportar/pdf?estado=todos` |
+
+**Cómo leer este cuadro:** izquierda lo que quieres hacer, derecha la dirección. El `+` significa "pega esto al final". Ejemplo completo: `/api/parcelas` + `/exportar/pdf?estado=todos` queda `/api/parcelas/exportar/pdf?estado=todos`. Lo que va después de `?` es el filtro.
 
 Importar = meter muchos registros desde un archivo. Exportar = descargarlos. `estado` puede ser `activos`, `inactivos` o `todos`. Los archivos están en `csv-y-excel-importacion/`.
 
@@ -410,6 +441,8 @@ Es como el filtro de una tienda: dices "solo zapatillas" y cambian los resultado
 | Hugo | `/api/v1/analytics/campo/actividades/resumen` | `?tipo_actividad=CONTROL%20FITOSANITARIO` | Solo ese tipo. `%20` es un espacio |
 | Todos | `/api/v1/analytics/cosechas/resumen` | `?fecha_inicio=malo` | Da 422: no es una fecha |
 
+**Cómo leer este cuadro:** toma la fila con tu nombre, abre esa ruta en Swagger y escribe el valor de la columna *Prueba*. Primero ejecútala sin filtro y anota un número; después con filtro y muestra que cambió. Eso demuestra que el parámetro es **dinámico**.
+
 En Swagger escribe el valor en su casilla, con espacio normal: `CONTROL FITOSANITARIO`.
 
 *¿Los números están escritos a mano?* "No. Consulto, creo una cosecha, vuelvo a consultar y `total_cosechas` sube en 1". Hazlo con la fecha de la cosecha dentro del filtro.
@@ -428,6 +461,8 @@ Un **orquestador** es el director de una orquesta: no toca los instrumentos, per
 | **Secret** | La caja donde van las claves |
 | **DaemonSet** | "Uno en cada computadora", como node-exporter |
 
+**Cómo leer este cuadro:** son los cargos de la orquesta. El Deployment es el contrato ("quiero uno siempre"), el Pod quien trabaja y el Service su número fijo. Si un Pod muere, llega otro con otro nombre, pero el Service sigue siendo el mismo y por eso la web no se entera.
+
 Para Kafka, Prometheus, Grafana, labels, taints y Security Groups usa la sección 2 y las demos 1 a 7.
 
 ### Examen rápido (tápate las respuestas)
@@ -444,6 +479,8 @@ Para Kafka, Prometheus, Grafana, labels, taints y Security Groups usa la secció
 | ¿Qué pasa si Flask cae? | Los eventos esperan en Kafka |
 | ¿Qué pasa si muere un pod? | El Deployment crea otro |
 | ¿Qué creó la infraestructura? | CloudFormation |
+
+**Cómo leer este cuadro:** tapa la columna derecha con la mano, responde en voz alta y destapa. Si fallas, vuelve a la sección donde está. Cuando aciertes 8 de 10 ya puedes exponer.
 
 **Si no sabes una respuesta**, di: "Se lo muestro en el código" y busca en la tabla siguiente. No inventes.
 
@@ -462,6 +499,8 @@ Base de Spring (`BE`): `ASE251S4_T05-be/src/main/java/pe/edu/vallegrande/agropac
 | Transacción | `HarvestServiceImpl`: 82 · `WorkerAssignmentServiceImpl`: 93 · `CropActivityServiceImpl`: 76 |
 | Bean de transacción | `BE/config/DatabaseConfig.java`: 31 |
 | Dos bases | `BE/repository/mongo` y `BE/repository/r2dbc` |
+| Cerrar cultivo y liberar parcela | `BE/service/impl/CropHarvestService.java` |
+| Siembra y parcela ocupada | `BE/service/impl/CropPlotService.java` |
 | Importar / exportar | `BE/rest/ImportExportRest.java`: 29, 36, 43 y 58 |
 | Seguridad JWT | `BE/security/JwtUtil.java` y `AuthWebFilter.java` |
 | Cuándo se publica a Kafka | `BE/events/BusinessEventWebFilter.java`: 43–67 (solo si respondió 2xx) |
@@ -478,6 +517,220 @@ Base de Spring (`BE`): `ASE251S4_T05-be/src/main/java/pe/edu/vallegrande/agropac
 | Security Groups | `aws-levantamiento/cloudformation.yaml`: 67–106 |
 | Tablas SQL | `aws-levantamiento/db-init/sqlserver.sql`: 51 |
 
+**Cómo leer este cuadro:** si el profesor pregunta por algo de la izquierda, abre el archivo de la derecha. El número es la línea. `BE` es la carpeta larga de arriba. No leas todo el código: señala la línea y explica **qué regla cumple**.
+
+## 6. Rúbrica completa: qué mostrar, cómo y qué decir
+
+Cada criterio tiene lo mismo: **qué te piden**, **qué haces** y **qué dices**. Hazlo en este orden y no tendrás que improvisar.
+
+### 6.1 TCC — 4 servicios de AWS y costo (2 pts)
+
+**Qué te piden:** que bd, be, ba y fe funcionen usando 4 servicios **de AWS** y que sepas cuánto cuestan al mes.
+
+**¿Cumplimos? Sí.** Lo revisamos en `aws-levantamiento/cloudformation.yaml`:
+
+| # | Servicio | Qué tenemos | Quién lo usa | Dónde se ve en el código |
+|---|---|---|---|---|
+| 1 | **Amazon EC2** | 6 computadoras: 3 `t3.small`, 2 `t3.medium` y 1 `t3.large` | fe, be, ba, MongoDB, master y observabilidad | líneas 136 a 251 |
+| 2 | **Amazon EBS** | 6 discos `gp3` cifrados: 5 de 20 GB y 1 de 30 GB = 130 GB | Cada EC2; ahí viven MongoDB y Kafka | `BlockDeviceMappings` |
+| 3 | **Amazon RDS** | SQL Server Express, `db.t3.small`, 20 GB `gp2` | Las transacciones (bd) | líneas 110 a 132 |
+| 4 | **Amazon VPC** | Red propia, 2 subredes, internet gateway, 3 Security Groups y 6 IP públicas | Todos: es la red | líneas 25 a 106 |
+
+**Cómo leer este cuadro:** lee cada fila así: "usamos EC2 (servicio), son 6 computadoras (qué tenemos), para la web y los backends (quién lo usa) y está en estas líneas (prueba)".
+
+**¿Por qué son cuatro y no uno?** Cada uno hace un trabajo distinto: EC2 **piensa** (procesa), EBS **guarda** (disco), RDS **administra la base SQL** y VPC **conecta y protege**. Si quitas EC2 no hay programas; sin EBS no hay disco; sin RDS no hay transacciones; sin VPC no hay red.
+
+> **Si el profesor dice "EBS es parte de EC2":** "Se usan juntos, pero EBS es un servicio con su propia página, su propio precio por GB y sus propios snapshots; un volumen puede seguir existiendo aunque se apague la EC2". Además puedes nombrar **CloudFormation** (crea todo), que es un quinto servicio y no tiene costo adicional para estos recursos de AWS.
+
+**¿De dónde salen los 233.75 USD?** Un mes se calcula con **730 horas**:
+
+| Cuenta | Resultado |
+|---|---|
+| 3 × t3.small × 0.0208 × 730 | 45.55 |
+| 2 × t3.medium × 0.0416 × 730 | 60.74 |
+| 1 × t3.large × 0.0832 × 730 | 60.74 |
+| **EC2** | **167.03** |
+| **EBS:** 130 GB × 0.08 | **10.40** |
+| **RDS:** 0.044 × 730 + 20 GB × 0.115 | **34.42** |
+| **VPC:** 6 IP × 0.005 × 730 | **21.90** |
+| **Total al mes** | **233.75** |
+
+**Cómo leer este cuadro:** es como pagar un taxi por hora. "3 computadoras, a 0.0208 dólares la hora, por 730 horas". Luego sumas EC2 + EBS + RDS + VPC.
+
+**Los números son un estimado** para *US East (N. Virginia)*. Si la calculadora muestra centavos diferentes, confía en la calculadora y di que AWS cambia precios. Los impuestos y el tráfico de internet no están incluidos.
+
+**Cómo llenar la calculadora** (calculator.aws). **Elige N. Virginia en todos.**
+
+1. **Amazon EC2**, tres veces: `t3.small` × 3, `t3.medium` × 2 y `t3.large` × 1. Linux, On-Demand, 730 h. **Deja el disco en 0.**
+2. **Amazon Elastic Block Store (EBS)** como servicio aparte: 5 volúmenes `gp3` de 20 GB y 1 de 30 GB.
+3. **Amazon RDS for SQL Server:** Single-AZ, Express, License included, `db.t3.small`, On-Demand, `gp2` 20 GB, backup 0.
+4. **Amazon VPC:** 6 *In-use public IPv4*.
+5. **Share** → copia el enlace.
+
+> **Muy importante:** si pones el disco dentro del formulario de EC2, la calculadora **no muestra EBS como línea aparte**: el resumen diría EC2, RDS y VPC, o sea tres. Por eso EBS va separado y el disco de EC2 en 0. Si lo dejas en los dos, lo cuentas doble.
+
+**Qué mostrar en la consola:** EC2 → Instances (6 running) · EC2 → Volumes (6) · RDS → Databases · VPC → Your VPCs · CloudFormation → Resources.
+
+En **CloudShell** (ícono `>_` arriba en AWS), si está habilitado:
+```bash
+aws ec2 describe-instances --filters Name=instance-state-name,Values=running --query 'Reservations[].Instances[].[Tags[?Key==`Name`]|[0].Value,InstanceType,PublicIpAddress]' --output table
+aws ec2 describe-volumes --query 'Volumes[].[VolumeId,Size,VolumeType,State]' --output table
+aws rds describe-db-instances --query 'DBInstances[].[DBInstanceIdentifier,Engine,DBInstanceClass,DBInstanceStatus]' --output table
+aws ec2 describe-vpcs --query 'Vpcs[].[VpcId,CidrBlock]' --output table
+```
+Cada comando enseña un servicio: EC2, EBS, RDS y VPC, en ese orden.
+
+### 6.2 TCC — CODER, cobertura de código (1.5 pts)
+
+**Qué te piden:** pruebas de **tus** revisiones en CODER en tus repos: 2 repos = 0.5, 3 = 1.0, 4 = 1.5. Esto se muestra en CODER con **tu cuenta**; no se puede preparar desde el código.
+
+**Qué haces:** abre CODER → cada repo (be, ba, fe, mo) → tus revisiones → el porcentaje antes y después.
+**Qué dices:** "Encontré esta observación, hice este cambio y la cobertura de cumplimiento subió a este valor". Lleva **un ejemplo concreto** por repo.
+
+Para mostrar tus commits (cambia el nombre):
+```bash
+git log --author="TU_USUARIO" --oneline -15
+```
+
+### 6.3 Base de datos — persistencia políglota (2 pts)
+
+**Qué te piden:** que un maestro se guarde en MongoDB, que una transacción use ese maestro y se guarde en SQL Server. **Debe hacerse desde la web o el móvil**, no solo en Swagger.
+
+| Paso | Desde la web o el móvil | Dónde se comprueba |
+|---|---|---|
+| 1 | Crea una **parcela** | Compass → `plots`: aparece, `enUso: false` |
+| 2 | Crea un **cultivo** y elige esa parcela (móvil) | SSMS → `cultivos`; en Compass la parcela ya dice `enUso: true` |
+| 3 | Registra la **cosecha** de ese cultivo | SSMS → `harvest` y `harvest_planting_cycle` |
+| 4 | Mira Cultivos | Salió de activos y está en eliminados / Cerrado |
+| 5 | Vuelve a ver la parcela | `enUso: false`: quedó libre |
+
+**Cómo leer este cuadro:** columna 2 es lo que **haces** y columna 3 la **prueba** de que se guardó. Son las dos bases trabajando en una sola historia.
+
+```sql
+SELECT TOP 5 id_cultivo, id_parcela, nombre, estado FROM dbo.cultivos ORDER BY 1 DESC;
+SELECT TOP 5 * FROM dbo.harvest ORDER BY 1 DESC;
+SELECT TOP 5 * FROM dbo.harvest_planting_cycle ORDER BY 1 DESC;
+```
+En `cultivos`, `estado = 1` es activo y `0` es cosechado o eliminado. El `id_parcela` es el mismo `_id` de MongoDB: **ese es el puente entre las dos bases**.
+
+**Qué dices:** "La parcela vive en MongoDB y el cultivo en SQL Server guarda su id. Spring pregunta a MongoDB si existe y si está libre; si no, rechaza. Al cosechar, el cultivo se cierra en SQL y la parcela se libera en MongoDB".
+
+*¿Y si MongoDB falla al liberar la parcela?* "La liberación ocurre dentro del flujo de la transacción SQL: si da error, SQL hace rollback. No es una transacción distribuida, pero evitamos guardar una cosecha con error".
+
+Los otros: Axel usa **usuario** (Mongo) → **asignación** (SQL). Hugo usa **insumo** (Mongo) → **actividad** (SQL), y al *finalizar* descuenta stock en Mongo.
+
+### 6.4 TSE — un solo request, listar, importar, exportar (3.5 pts)
+
+| Te piden | Ruta (Ana / Axel / Hugo) | JSON |
+|---|---|---|
+| Transacción en **un** request (1) | `POST /api/harvest` · `/api/asignaciones-trabajadores` · `/api/actividades-cultivos` | tu `2-transaccional…/01-…` |
+| Listar con detalles (1) | `GET` de la misma ruta | ninguno |
+| Importar, 10 o más (0.5) | `POST /api/parcelas` · `usuarios` · `insumos` + `/importar/csv` o `/excel` | archivo de `csv-y-excel-importacion/` (15 filas) |
+| Exportar, 10 o más (1) | `GET` + `/exportar/pdf` y `/exportar/excel` `?estado=todos` | ninguno |
+
+**Cómo leer este cuadro:** busca la fila de lo que te pidan; en la columna 2 toma la ruta de **tu** nombre (siempre el orden Ana, Axel, Hugo).
+
+**Qué dices:** "En un solo JSON va la cabecera (responsable, fecha) y la lista `detalles`. Con un POST se guardan ambas tablas; si un detalle falla, no se guarda nada".
+**Al importar, señala la respuesta:** `totalFilas: 15, importados: 15, fallidos: 0`. Se importa una vez: si repites el archivo, los repetidos pueden salir como fallidos.
+
+### 6.5 Móvil (3.5 pts)
+
+| Te piden | Qué haces |
+|---|---|
+| Login (0.5) | Entra con `ana@agro.com` / `Password123!` |
+| CRUD (2) | Tu maestro: listar → crear → editar → eliminar → ver eliminados → restaurar |
+| Reporte (0.5) | En la lista del maestro pulsa exportar PDF o Excel |
+| Función avanzada (0.5) | **Una por integrante:** GPS en parcelas, QR o foto |
+
+**Cómo leer este cuadro:** izquierda es el puntaje, derecha es lo que tocas en la pantalla.
+
+**Repártanse la función avanzada antes**, por ejemplo: Ana → **GPS** (botón "Capturar Coordenadas GPS" en Parcelas), Axel → **foto** de perfil en Usuarios, Hugo → **QR**. Ensáyenla en el equipo que usarán.
+**Mejoras que puedes mostrar:** *Responsable* es una lista de usuarios y ya no se escribe el cultivo a mano, porque el sistema lo llena al sembrar.
+
+### 6.6 Innovación — parámetros y dashboards (2.5 pts)
+
+Swagger de Flask: Output `SwaggerBackend2`. **Tres pasos**, como pide la rúbrica:
+
+1. **Funciona:** ejecuta sin filtros y muestra `200`.
+2. **Acepta parámetros:** pon fechas, cultivo, rol o top.
+3. **Coincide con la base:** compara con SQL.
+
+```sql
+-- Ana: compara con /cosechas/resumen usando las mismas fechas
+SELECT SUM(d.kilos_optimos) AS optimos, SUM(d.kilos_merma) AS merma
+FROM dbo.harvest h JOIN dbo.harvest_planting_cycle d ON d.id_harvest = h.id_harvest
+WHERE h.estado = 1 AND h.fecha_cosecha BETWEEN '2026-11-01' AND '2026-12-31';
+```
+Los dos números deben ser iguales a `kilos_optimos` y `kilos_merma`. `SUM` suma, `JOIN` une cabecera con detalle y `BETWEEN` es "entre estas fechas".
+
+**Dashboard por sección y general:** abre **Figma a la izquierda y la web a la derecha**. Di: "este gráfico del diseño es este de la web y su dato viene de este endpoint". Prueba: F12 → **Network** → cambia un filtro → se ve la llamada a `/api/v1/analytics/...`. El general junta los indicadores más importantes de Cosechas, Campo y Personal. Verifica que tu Figma se parezca: eso no lo revisa el código.
+
+### 6.7 Orquestadores — nodo 4 (1.5 pts)
+
+```bash
+kubectl -n $N get pods -o wide | grep -E 'kafka|prometheus|grafana'
+kubectl describe node k8s-node-observability | grep -E 'Taints|role='
+agro-demo
+```
+- **Línea 1:** deben decir `k8s-node-observability`. Si listas sin `grep` verás node-exporter en todos los nodos: es correcto, mide a cada uno.
+- **Línea 2:** el taint `role=observability:NoSchedule` es la puerta con llave.
+- **Línea 3:** registra una parcela y sigue el evento: Spring → Kafka → Flask/Pandas → MongoDB.
+
+Luego abre **Prometheus → Targets** (todos UP) y **Grafana** (CPU y memoria por nodo, Kafka y tráfico).
+
+### 6.8 Orquestadores — aislamiento y arquitectura (2 pts)
+
+```bash
+kubectl get nodes --show-labels
+kubectl -n $N get pods -o wide
+kubectl describe nodes | grep -E '^Name:|^Taints:'
+kubectl -n $N get deploy -o custom-columns='APP:.metadata.name,NODO:.spec.template.spec.nodeSelector,LLAVE:.spec.template.spec.tolerations[*].value'
+kubectl -n $N get svc
+curl -s localhost:30002/status/database; echo
+agro-estado
+```
+| Comando | Qué prueba |
+|---|---|
+| 1 | Cada nodo tiene su letrero `role=...` |
+| 2 | Cada proyecto corre en su nodo (columna NODE) |
+| 3 | Cada nodo tiene su puerta con llave |
+| 4 | Cada programa pide su nodo y tiene su llave |
+| 5 | Puertos internos (ClusterIP) y externos (NodePort) |
+| 6 | El analítico llega a SQL Server y a MongoDB |
+| 7 | Todo lo anterior en una sola salida |
+
+**Cómo leer este cuadro:** ejecuta el comando con ese número y di la frase de la derecha mientras señalas la pantalla.
+
+**Security Groups en la consola:** EC2 → Security Groups → `agropacayales-rds-sg` → *Inbound rules*: puerto **1433**, origen `agropacayales-cluster-sg`. Igual en `agropacayales-mongodb-sg` con **27017**. Di: "el origen no es una IP sino el grupo del clúster; solo nuestras máquinas entran a las bases".
+
+**Comunicación interna:** los pods se llaman por nombre (`kafka:9092`). **Externa:** por IP y NodePort. **Documentación:** los dos Swagger.
+
+### 6.9 Tabla final: ¿qué me puede faltar?
+
+| Criterio | Puntos | Estado |
+|---|---|---|
+| 4 servicios y costo | 2 | Cumple en la plantilla; lleva el enlace de tu calculadora |
+| CODER | 1.5 | **Depende de ti:** lleva tus evidencias |
+| Políglota | 2 | Listo: hazlo desde web o móvil |
+| Transacción y listar | 2 | JSON probados |
+| Importar y exportar | 1.5 | Probados con 15 filas |
+| Móvil | 3.5 | Ensáyalo en tu equipo |
+| Parámetros | 0.5 | Listo |
+| Dashboards | 2 | **Ten Figma abierto** |
+| Nodo 4 | 1.5 | Corre `agro-demo` antes de empezar |
+| Aislamiento | 2 | Corre `agro-estado` antes de empezar |
+
+**Cómo leer este cuadro:** mira la última columna; lo que está en **negrita** es lo que nadie más que tú puede llevar.
+
+### 6.10 Diez minutos antes de exponer
+
+1. `agro-estado`: nodos `Ready`, pods `Running`, targets `UP`.
+2. Deja abiertas las pestañas de Outputs, CloudFormation, EC2, RDS y Security Groups.
+3. SSMS y Compass conectados.
+4. Grafana en *Last 15 minutes*, refresco 5s.
+5. Figma, CODER y tu enlace de la calculadora.
+6. Tu `RUTAS.md` y los JSON a mano; no uses los de "una vez" mientras ensayas.
+
 ## Si algo falla en vivo
 
 | Ves | Haz |
@@ -489,3 +742,6 @@ Base de Spring (`BE`): `ASE251S4_T05-be/src/main/java/pe/edu/vallegrande/agropac
 | Pod no Running | `kubectl -n $N describe pod NOMBRE \| tail` y `kubectl -n $N logs NOMBRE --previous` |
 | Servicio raro | `kubectl -n $N rollout restart deploy/NOMBRE` |
 | Nodo NotReady | Revisa la EC2 en la consola; si está detenida, iníciala |
+
+**Cómo leer este cuadro:** busca a la izquierda lo que ves en pantalla y haz lo de la derecha. Mantén la calma y explica qué estás revisando: saber diagnosticar también demuestra que conoces el sistema.
+

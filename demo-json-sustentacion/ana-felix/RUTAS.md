@@ -47,3 +47,18 @@ Base: la URL de `SwaggerBackend1` **sin** `/swagger-ui.html` (ejemplo `http://IP
 | 8 | `GET /api/parcelas/{idParcela}` | — | La parcela quedó libre: `enUso: false` | 200 |
 | 9 | `POST /api/harvest` | [05-error-ya-cosechado.json](3-ciclo-parcela-cultivo-cosecha/05-error-ya-cosechado.json) | Cosecharlo otra vez: lo rechaza | 400 |
 | 10 | `POST /api/cultivos` | [06-volver-a-sembrar.json](3-ciclo-parcela-cultivo-cosecha/06-volver-a-sembrar.json) | La misma parcela acepta un cultivo nuevo | 201 |
+
+## Importar y exportar
+
+| Método y ruta | Archivo |
+|---|---|
+| `POST /api/parcelas/importar/csv` | `csv-y-excel-importacion/Ana-Parcelas/parcelas_importacion.csv` |
+| `POST /api/parcelas/importar/excel` | `csv-y-excel-importacion/Ana-Parcelas/parcelas_importacion.xlsx` |
+| `GET /api/parcelas/exportar/excel?estado=todos` | — |
+| `GET /api/parcelas/exportar/pdf?estado=todos` | — |
+
+## Importante
+
+- **Al cosechar se cierra el cultivo:** pasa a eliminados y su parcela queda libre. `01-registrar-cabecera-detalle.json` se usa una vez (cultivos 49 y 50); para repetir usa `06-otra-cosecha.json` (47 y 48).
+- **En `3-ciclo…`:** en los JSON cambia `PARC-GEN-000` por el id de tu parcela y `51` por tu `idCultivo`. Con Postman no cambias nada: corre primero *Parcelas*.
+- Para el ciclo, la parcela debe estar activa y libre (`enUso: false`).

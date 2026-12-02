@@ -31,3 +31,14 @@ Base: la URL de `SwaggerBackend1` **sin** `/swagger-ui.html` (ejemplo `http://IP
 | 7 | `PATCH /api/actividades-cultivos/{id}/finalizar` | — | Finalizar: descuenta el stock en MongoDB | 200 |
 | 8 | `POST /api/actividades-cultivos` | [03-error-insumo-no-existe.json](2-transaccional-actividades/03-error-insumo-no-existe.json) | Políglota: insumo que no existe en MongoDB | 400 |
 | 9 | `POST /api/actividades-cultivos` | [04-error-stock.json](2-transaccional-actividades/04-error-stock.json) | Stock insuficiente | 400 |
+
+## Importar y exportar
+
+| Método y ruta | Archivo |
+|---|---|
+| `POST /api/insumos/importar/csv` | `csv-y-excel-importacion/Hugo-Insumos/insumos_importacion.csv` |
+| `POST /api/insumos/importar/excel` | `csv-y-excel-importacion/Hugo-Insumos/insumos_importacion.xlsx` |
+| `GET /api/insumos/exportar/excel?estado=todos` | — |
+| `GET /api/insumos/exportar/pdf?estado=todos` | — |
+
+**Ojo:** *finalizar* descuenta stock real. `02-editar` deja el stock en 0 para poder eliminar el insumo.

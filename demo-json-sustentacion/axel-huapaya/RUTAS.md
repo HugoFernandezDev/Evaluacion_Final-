@@ -30,3 +30,12 @@ Base: la URL de `SwaggerBackend1` **sin** `/swagger-ui.html` (ejemplo `http://IP
 | 6 | `PATCH /api/asignaciones-trabajadores/{id}/restaurar` | — | Restaurar | 200 |
 | 7 | `POST /api/asignaciones-trabajadores` | [03-error-usuario-no-existe.json](2-transaccional-asignaciones/03-error-usuario-no-existe.json) | Políglota: usuario que no existe en MongoDB | 400 |
 | 8 | `POST /api/asignaciones-trabajadores` | [04-error-horas.json](2-transaccional-asignaciones/04-error-horas.json) | Horas en 0 | 400 |
+
+## Importar y exportar
+
+| Método y ruta | Archivo |
+|---|---|
+| `POST /api/usuarios/importar/csv` | `csv-y-excel-importacion/Axel-Usuarios/usuarios_importacion.csv` |
+| `POST /api/usuarios/importar/excel` | `csv-y-excel-importacion/Axel-Usuarios/usuarios_importacion.xlsx` |
+| `GET /api/usuarios/exportar/excel?estado=todos` | — |
+| `GET /api/usuarios/exportar/pdf?estado=todos` | — |
