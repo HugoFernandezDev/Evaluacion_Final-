@@ -21,6 +21,7 @@ export interface FieldPhotoAttachmentProps {
   authorName?: string;
   editable?: boolean;
   onCaptured?: (evidence: StoredPhotoEvidence) => void;
+  onChange?: (evidence: StoredPhotoEvidence | null) => void;
 }
 
 const STORAGE_PREFIX = 'agropacayales_photo_evidence:';
@@ -32,6 +33,7 @@ export function FieldPhotoAttachment({
   authorName = 'Evaluador',
   editable = true,
   onCaptured,
+  onChange,
 }: FieldPhotoAttachmentProps) {
   const [evidence, setEvidence] = useState<StoredPhotoEvidence | null>(null);
   const fullKey = `${STORAGE_PREFIX}${storageKey}`;
@@ -40,10 +42,15 @@ export function FieldPhotoAttachment({
     let active = true;
     AsyncStorage.getItem(fullKey)
       .then((raw) => {
-        if (!active || !raw) return;
+        if (!active) return;
+        if (!raw) {
+          onChange?.(null);
+          return;
+        }
         const parsed = JSON.parse(raw) as StoredPhotoEvidence;
         if (parsed && typeof parsed.uri === 'string') {
           setEvidence(parsed);
+          onChange?.(parsed);
         }
       })
       .catch(() => undefined);
@@ -54,6 +61,7 @@ export function FieldPhotoAttachment({
 
   const persistEvidence = async (next: StoredPhotoEvidence | null) => {
     setEvidence(next);
+    onChange?.(next);
     try {
       if (next) {
         await AsyncStorage.setItem(fullKey, JSON.stringify(next));

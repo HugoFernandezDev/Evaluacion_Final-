@@ -10,6 +10,7 @@ import type { IconDefinition, IoniconName } from '../../types';
 import {
   canManageFieldRecords,
   canManageMastersOrTransactions,
+  isAdmin,
   isAgronomist,
   isOperator,
   isSupervisorOrAdmin,
@@ -90,6 +91,7 @@ export default function HomeScreen() {
   const dataRevision = useDataRevision();
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
 
+  const adminRole = isAdmin(session);
   const canEditMasters = canManageMastersOrTransactions(session);
   const canEditFieldRecords = canManageFieldRecords(session);
   const operatorRole = isOperator(session);
@@ -110,10 +112,11 @@ export default function HomeScreen() {
     ? `${session.firstName.charAt(0)}${session.lastName.charAt(0)}`.toUpperCase()
     : 'AP';
 
-  const visibleMasters = Object.values(MASTER_MODULES).filter(
-    (item) => canEditMasters || item.key === 'plots',
-  );
-  const visibleTransactions = Object.values(TRANSACTION_MODULES);
+  // ADMIN ve todos los maestros; SUPERVISOR ve todo excepto Usuarios; AGRONOMO/OPERARIO ven su módulo dedicado
+  const visibleMasters = canEditMasters
+    ? Object.values(MASTER_MODULES).filter((item) => adminRole || item.key !== 'users')
+    : [];
+  const visibleTransactions = canEditMasters ? Object.values(TRANSACTION_MODULES) : [];
 
   const handleSignOut = async () => {
     await signOut();
@@ -134,7 +137,7 @@ export default function HomeScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Ver mi perfil"
                 onPress={() => {
-                  if (session?.id && canEditMasters) {
+                  if (session?.id && adminRole) {
                     router.push({
                       pathname: '/master/[module]/[id]',
                       params: { module: 'users', id: session.id },
@@ -174,7 +177,25 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          {(agronomistRole || supervisorOrAdmin || operatorRole) && (
+          {operatorRole ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Mis Labores Asignadas"
+              onPress={() => router.push('/(tabs)/my-tasks')}
+              style={({ pressed }) => [styles.heroActionCard, pressed && styles.pressedOpacity]}
+            >
+              <View style={styles.heroActionIcon}>
+                <AppIcon name="checkmark-done-outline" size={20} color={COLORS.earthDarkest} />
+              </View>
+              <View style={styles.heroActionTextCol}>
+                <Text style={styles.heroActionTitle}>Ver Mis Labores Asignadas</Text>
+                <Text style={styles.heroActionSub}>
+                  Completa tus actividades adjuntando tu foto de evidencia
+                </Text>
+              </View>
+              <AppIcon name="chevron-forward" size={18} color={COLORS.brownLight} />
+            </Pressable>
+          ) : (agronomistRole || supervisorOrAdmin) ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Ficha de Campo"
@@ -200,115 +221,151 @@ export default function HomeScreen() {
               </View>
               <AppIcon name="chevron-forward" size={18} color={COLORS.brownLight} />
             </Pressable>
-          )}
+          ) : null}
         </View>
 
         <View style={styles.body}>
-          <View style={styles.sectionBlock}>
-            <View style={styles.sectionHeader}>
-              <View style={styles.sectionLabelRow}>
-                <AppIcon name="layers-outline" size={14} color={COLORS.primaryDark} />
-                <Text style={styles.sectionEyebrow}>CATÁLOGOS MAESTROS</Text>
+          {visibleMasters.length > 0 && (
+            <View style={styles.sectionBlock}>
+              <View style={styles.sectionHeader}>
+                <View style={styles.sectionLabelRow}>
+                  <AppIcon name="layers-outline" size={14} color={COLORS.primaryDark} />
+                  <Text style={styles.sectionEyebrow}>CATÁLOGOS MAESTROS</Text>
+                </View>
+                <Text style={styles.sectionMeta}>CRUD · PDF / Excel</Text>
               </View>
-              <Text style={styles.sectionMeta}>CRUD · PDF / Excel</Text>
-            </View>
 
-            <View style={styles.groupedCard}>
-              {visibleMasters.map((masterModule, index) => {
-                const subtitle =
-                  masterModule.key === 'plots'
-                    ? 'Terrenos, suelo y riego'
-                    : masterModule.key === 'supplies'
-                      ? 'Stock, lotes y almacén'
-                      : 'Personal, nómina y perfil';
+              <View style={styles.groupedCard}>
+                {visibleMasters.map((masterModule, index) => {
+                  const subtitle =
+                    masterModule.key === 'plots'
+                      ? 'Terrenos, suelo y riego'
+                      : masterModule.key === 'supplies'
+                        ? 'Stock, lotes y almacén'
+                        : 'Personal, nómina y perfil';
 
-                const badgeIcon: IoniconName =
-                  masterModule.key === 'plots'
-                    ? 'location-outline'
-                    : masterModule.key === 'supplies'
-                      ? 'qr-code-outline'
-                      : 'camera-outline';
+                  const badgeIcon: IoniconName =
+                    masterModule.key === 'plots'
+                      ? 'location-outline'
+                      : masterModule.key === 'supplies'
+                        ? 'qr-code-outline'
+                        : 'camera-outline';
 
-                const badgeLabel =
-                  masterModule.key === 'plots'
-                    ? 'GPS'
-                    : masterModule.key === 'supplies'
-                      ? 'QR'
-                      : 'Foto Perfil';
+                  const badgeLabel =
+                    masterModule.key === 'plots'
+                      ? 'GPS'
+                      : masterModule.key === 'supplies'
+                        ? 'QR'
+                        : 'Foto Perfil';
 
-                const tone: RowTone =
-                  masterModule.key === 'plots'
-                    ? 'emerald'
-                    : masterModule.key === 'supplies'
-                      ? 'sky'
-                      : 'indigo';
+                  const tone: RowTone =
+                    masterModule.key === 'plots'
+                      ? 'emerald'
+                      : masterModule.key === 'supplies'
+                        ? 'sky'
+                        : 'indigo';
 
-                return (
-                  <ModuleRow
-                    key={masterModule.key}
-                    icon={masterModule.icon}
-                    title={masterModule.title}
-                    subtitle={subtitle}
-                    badgeIcon={badgeIcon}
-                    badgeLabel={badgeLabel}
-                    tone={tone}
-                    isLast={index === visibleMasters.length - 1}
-                    onPress={() =>
-                      router.push({
-                        pathname: '/master/[module]',
-                        params: { module: masterModule.key },
-                      })
-                    }
-                  />
-                );
-              })}
-            </View>
-          </View>
-
-          <View style={styles.sectionBlock}>
-            <View style={styles.sectionHeader}>
-              <View style={styles.sectionLabelRow}>
-                <AppIcon name="git-branch-outline" size={14} color={COLORS.warningDark} />
-                <Text style={styles.sectionEyebrow}>TRANSACCIONES DE CAMPO</Text>
+                  return (
+                    <ModuleRow
+                      key={masterModule.key}
+                      icon={masterModule.icon}
+                      title={masterModule.title}
+                      subtitle={subtitle}
+                      badgeIcon={badgeIcon}
+                      badgeLabel={badgeLabel}
+                      tone={tone}
+                      isLast={index === visibleMasters.length - 1}
+                      onPress={() =>
+                        router.push({
+                          pathname: '/master/[module]',
+                          params: { module: masterModule.key },
+                        })
+                      }
+                    />
+                  );
+                })}
               </View>
-              <Text style={styles.sectionMeta}>Cabecera y Detalles</Text>
             </View>
+          )}
 
-            <View style={styles.groupedCard}>
-              {visibleTransactions.map((txModule, index) => {
-                const subtitle =
-                  txModule.key === 'harvests'
-                    ? 'Rendimiento, kilos y merma'
-                    : txModule.key === 'activities'
-                      ? 'Labores y consumo de insumos'
-                      : 'Cuadrillas, horas y jornales';
+          {visibleTransactions.length > 0 && (
+            <View style={styles.sectionBlock}>
+              <View style={styles.sectionHeader}>
+                <View style={styles.sectionLabelRow}>
+                  <AppIcon name="git-branch-outline" size={14} color={COLORS.warningDark} />
+                  <Text style={styles.sectionEyebrow}>TRANSACCIONES DE CAMPO</Text>
+                </View>
+                <Text style={styles.sectionMeta}>Cabecera y Detalles</Text>
+              </View>
 
-                const tone: RowTone =
-                  txModule.key === 'harvests'
-                    ? 'emerald'
-                    : txModule.key === 'activities'
-                      ? 'amber'
-                      : 'teal';
+              <View style={styles.groupedCard}>
+                {visibleTransactions.map((txModule, index) => {
+                  const subtitle =
+                    txModule.key === 'harvests'
+                      ? 'Rendimiento, kilos y merma'
+                      : txModule.key === 'activities'
+                        ? 'Labores y consumo de insumos'
+                        : 'Cuadrillas, horas y jornales';
 
-                return (
-                  <ModuleRow
-                    key={txModule.key}
-                    icon={txModule.icon}
-                    title={txModule.title}
-                    subtitle={subtitle}
-                    tone={tone}
-                    isLast={index === visibleTransactions.length - 1}
-                    onPress={() =>
-                      router.push({
-                        pathname: '/transaction/[module]',
-                        params: { module: txModule.key },
-                      })
-                    }
-                  />
-                );
-              })}
+                  const tone: RowTone =
+                    txModule.key === 'harvests'
+                      ? 'emerald'
+                      : txModule.key === 'activities'
+                        ? 'amber'
+                        : 'teal';
+
+                  return (
+                    <ModuleRow
+                      key={txModule.key}
+                      icon={txModule.icon}
+                      title={txModule.title}
+                      subtitle={subtitle}
+                      tone={tone}
+                      isLast={index === visibleTransactions.length - 1}
+                      onPress={() =>
+                        router.push({
+                          pathname: '/transaction/[module]',
+                          params: { module: txModule.key },
+                        })
+                      }
+                    />
+                  );
+                })}
+              </View>
             </View>
-          </View>
+          )}
+
+          {agronomistRole && (
+            <View style={styles.sectionBlock}>
+              <View style={styles.sectionHeader}>
+                <View style={styles.sectionLabelRow}>
+                  <AppIcon name="leaf-outline" size={14} color={COLORS.primaryDark} />
+                  <Text style={styles.sectionEyebrow}>GESTIÓN AGRONÓMICA</Text>
+                </View>
+                <Text style={styles.sectionMeta}>Diagnóstico y Fenología</Text>
+              </View>
+
+              <View style={styles.groupedCard}>
+                <ModuleRow
+                  icon={{ family: 'ion', name: 'leaf-outline' }}
+                  title="Fichas de Campo"
+                  subtitle="Historial de inspecciones fitosanitarias"
+                  badgeIcon="clipboard-outline"
+                  badgeLabel="Agrónomo"
+                  tone="emerald"
+                  onPress={() => router.push('/(tabs)/field-records')}
+                />
+                <ModuleRow
+                  icon={{ family: 'ion', name: 'add-circle-outline' }}
+                  title="Registrar Nueva Ficha"
+                  subtitle="Evaluar clima, etapa fenológica y alertas"
+                  tone="sky"
+                  isLast
+                  onPress={() => router.push('/field-records/form')}
+                />
+              </View>
+            </View>
+          )}
 
           {(operatorRole || supervisorOrAdmin) && (
             <View style={styles.sectionBlock}>

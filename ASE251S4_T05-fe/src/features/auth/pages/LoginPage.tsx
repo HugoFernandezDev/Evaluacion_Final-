@@ -48,7 +48,7 @@ export const LoginPage: React.FC = () => {
           sessionNotice={sessionMessage}
           onSuccess={() => {
             clearSessionMessage();
-            navigate('/home', { replace: true });
+            navigate('/', { replace: true });
           }}
         />
       </div>

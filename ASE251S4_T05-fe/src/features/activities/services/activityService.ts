@@ -107,4 +107,21 @@ export const activityService = {
       return http.post<CropActivity>('/actividades-cultivos', wire, decodeCropActivity);
     }
   },
+
+  async listByOperator(userId: string, signal?: AbortSignal): Promise<CropActivity[]> {
+    const encodedUserId = encodePathParam(userId);
+    return http.get<CropActivity[]>(
+      `/actividades-cultivos/operario/${encodedUserId}`,
+      decodeActivityList,
+      { signal },
+    );
+  },
+
+  async complete(activityId: number): Promise<CropActivity> {
+    const encodedId = encodePathParam(activityId);
+    return http.patch<CropActivity>(
+      `/actividades-cultivos/${encodedId}/finalizar`,
+      decodeCropActivity,
+    );
+  },
 };

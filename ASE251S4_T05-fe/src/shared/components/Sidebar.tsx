@@ -6,6 +6,7 @@ import {
   MapPin,
   Sprout,
   ClipboardList,
+  ClipboardCheck,
   Truck,
   Package,
   Wrench,
@@ -23,6 +24,7 @@ export interface SidebarProps {
 
 const MENU_ITEMS = [
   { label: 'Panel Principal', route: '/home', icon: <Home size={19} /> },
+  { label: 'Mis Labores', route: '/my-tasks', icon: <ClipboardCheck size={19} /> },
   { label: 'Métricas y Costos', route: '/dashboard', icon: <LayoutDashboard size={19} /> },
   { label: 'Sectores y Parcelas', route: '/plots', icon: <MapPin size={19} /> },
   { label: 'Ciclos de Cultivo', route: '/crops', icon: <Sprout size={19} /> },

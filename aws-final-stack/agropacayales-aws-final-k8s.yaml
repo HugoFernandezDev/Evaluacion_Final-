@@ -1,0 +1,322 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  AgroPacayales S.A.C. - Arquitectura Final Integrada 100% AWS (4 Servicios: VPC, EC2, RDS SQL Server, EBS)
+  con Cluster K3s Multi-Nodo Aislado (Labels, Taints, Tolerations: frontend, backend1, backend2, observability),
+  Apache Kafka + Prometheus + Grafana exclusivos en Nodo 4, RDS SQL Server (1433) y EC2 MongoDB (27017).
+
+Parameters:
+  DockerUser:
+    Type: String
+    Default: hugo454
+    Description: Usuario de Docker Hub con las imagenes agropacayales-*:3.0
+  ImageTag:
+    Type: String
+    Default: '3.0'
+    Description: Tag de las imagenes Docker construidas localmente
+  KeyName:
+    Type: AWS::EC2::KeyPair::KeyName
+    Default: vockey
+    Description: Llave SSH del AWS Academy Learner Lab
+  UbuntuAmi:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id
+    Description: Ubuntu 24.04 LTS resuelto automaticamente via SSM
+  RdsInstanceClass:
+    Type: String
+    Default: db.t3.small
+    AllowedValues: [db.t3.small, db.t3.medium, db.t2.small]
+    Description: Clase de instancia Amazon RDS para SQL Server Express (minimo db.t3.small)
+
+Resources:
+  # ============================================================================
+  # SERVICIO AWS 1: AMAZON VPC + SUBNETS (2 AZs) + SECURITY GROUPS ESTRICTOS
+  # ============================================================================
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.40.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags: [{Key: Name, Value: agropacayales-final-vpc}]
+  Igw:
+    Type: AWS::EC2::InternetGateway
+  IgwAttach:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties: {VpcId: !Ref Vpc, InternetGatewayId: !Ref Igw}
+
+  PublicSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.40.1.0/24
+      AvailabilityZone: !Select [0, !GetAZs '']
+      MapPublicIpOnLaunch: true
+      Tags: [{Key: Name, Value: agropacayales-subnet-a}]
+  PublicSubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.40.2.0/24
+      AvailabilityZone: !Select [1, !GetAZs '']
+      MapPublicIpOnLaunch: true
+      Tags: [{Key: Name, Value: agropacayales-subnet-b}]
+
+  RouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties: {VpcId: !Ref Vpc}
+  DefaultRoute:
+    Type: AWS::EC2::Route
+    DependsOn: IgwAttach
+    Properties: {RouteTableId: !Ref RouteTable, DestinationCidrBlock: 0.0.0.0/0, GatewayId: !Ref Igw}
+  SubnetRouteA:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PublicSubnetA, RouteTableId: !Ref RouteTable}
+  SubnetRouteB:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PublicSubnetB, RouteTableId: !Ref RouteTable}
+
+  K8sSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: agropacayales-k8s-cluster-sg
+      GroupDescription: Cluster K3s (SSH 22, Frontend 30000, BE1 30001, BE2 30002, Prometheus 30090, Grafana 30300)
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 22, ToPort: 22, CidrIp: 0.0.0.0/0, Description: SSH y EC2 Instance Connect}
+        - {IpProtocol: tcp, FromPort: 30000, ToPort: 30000, CidrIp: 0.0.0.0/0, Description: Frontend AgroPacayales}
+        - {IpProtocol: tcp, FromPort: 30001, ToPort: 30001, CidrIp: 0.0.0.0/0, Description: Backend 1 Spring WebFlux Swagger}
+        - {IpProtocol: tcp, FromPort: 30002, ToPort: 30002, CidrIp: 0.0.0.0/0, Description: Backend 2 Flask Analitico Swagger}
+        - {IpProtocol: tcp, FromPort: 30090, ToPort: 30090, CidrIp: 0.0.0.0/0, Description: Prometheus UI (Nodo 4)}
+        - {IpProtocol: tcp, FromPort: 30300, ToPort: 30300, CidrIp: 0.0.0.0/0, Description: Grafana Dashboard (Nodo 4)}
+      Tags: [{Key: Name, Value: agropacayales-k8s-cluster-sg}]
+
+  K8sInternalAllTraffic:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !GetAtt K8sSecurityGroup.GroupId
+      IpProtocol: '-1'
+      SourceSecurityGroupId: !GetAtt K8sSecurityGroup.GroupId
+      Description: Trafico interno completo entre nodos K3s (6443, Flannel VXLAN, kubelet, Kafka, Prometheus)
+
+  MongoSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: agropacayales-ec2-mongodb-sg
+      GroupDescription: MongoDB 8.0 en EC2 externa - puerto 27017 EXCLUSIVO desde agropacayales-k8s-cluster-sg
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 22, ToPort: 22, CidrIp: 0.0.0.0/0, Description: SSH administracion MongoDB}
+        - {IpProtocol: tcp, FromPort: 27017, ToPort: 27017, SourceSecurityGroupId: !GetAtt K8sSecurityGroup.GroupId, Description: MongoDB solo desde Cluster K8s}
+      Tags: [{Key: Name, Value: agropacayales-ec2-mongodb-sg}]
+
+  RdsSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: agropacayales-rds-sqlserver-sg
+      GroupDescription: Amazon RDS SQL Server - puerto 1433 EXCLUSIVO desde agropacayales-k8s-cluster-sg
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 1433, ToPort: 1433, SourceSecurityGroupId: !GetAtt K8sSecurityGroup.GroupId, Description: SQL Server 1433 solo desde Cluster K8s}
+      Tags: [{Key: Name, Value: agropacayales-rds-sqlserver-sg}]
+
+  # ============================================================================
+  # SERVICIO AWS 2: AMAZON RDS (SQL SERVER EXPRESS - PUERTO 1433)
+  # ============================================================================
+  RdsSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: Subnets VPC para Amazon RDS SQL Server AgroPacayales
+      SubnetIds: [!Ref PublicSubnetA, !Ref PublicSubnetB]
+
+  RdsSqlServer:
+    Type: AWS::RDS::DBInstance
+    DependsOn: [DefaultRoute, SubnetRouteA, SubnetRouteB]
+    Properties:
+      DBInstanceIdentifier: agropacayales-rds-final
+      Engine: sqlserver-ex
+      DBInstanceClass: !Ref RdsInstanceClass
+      AllocatedStorage: '20'
+      StorageType: gp2
+      LicenseModel: license-included
+      MasterUsername: agroadm
+      MasterUserPassword: AgroPacayales2026!
+      PubliclyAccessible: false
+      DBSubnetGroupName: !Ref RdsSubnetGroup
+      VPCSecurityGroups: [!GetAtt RdsSecurityGroup.GroupId]
+      BackupRetentionPeriod: 0
+      DeletionProtection: false
+
+  # ============================================================================
+  # SERVICIOS AWS 3 y 4: AMAZON EC2 (6 INSTANCIAS DEDICADAS) + AMAZON EBS (gp3)
+  # ============================================================================
+  Ec2MongoDb:
+    Type: AWS::EC2::Instance
+    DependsOn: [DefaultRoute, SubnetRouteA]
+    Properties:
+      ImageId: !Ref UbuntuAmi
+      InstanceType: t3.small
+      KeyName: !Ref KeyName
+      IamInstanceProfile: LabInstanceProfile
+      SubnetId: !Ref PublicSubnetA
+      SecurityGroupIds: [!GetAtt MongoSecurityGroup.GroupId]
+      BlockDeviceMappings:
+        - {DeviceName: /dev/sda1, Ebs: {VolumeSize: 20, VolumeType: gp3}}
+      UserData:
+        Fn::Base64: |
+          #!/bin/bash
+          set -euo pipefail
+          exec > >(tee -a /var/log/mongodb-install.log) 2>&1
+          export DEBIAN_FRONTEND=noninteractive
+          echo 'DPkg::Lock::Timeout "600";' > /etc/apt/apt.conf.d/99agro-lock
+          apt-get update -y && apt-get install -y curl gnupg
+          curl -fsSL https://www.mongodb.org/static/pgp/server-8.0.asc | gpg --batch --yes --dearmor -o /usr/share/keyrings/mongodb-server-8.0.gpg
+          echo "deb [ signed-by=/usr/share/keyrings/mongodb-server-8.0.gpg ] https://repo.mongodb.org/apt/ubuntu noble/mongodb-org/8.0 multiverse" > /etc/apt/sources.list.d/mongodb-org-8.0.list
+          apt-get update -y && apt-get install -y mongodb-org
+          mkdir -p /etc/systemd/system/mongod.service.d
+          printf '[Service]\nEnvironment="GLIBC_TUNABLES=glibc.pthread.rseq=1"\n' > /etc/systemd/system/mongod.service.d/rseq.conf
+          systemctl daemon-reload && systemctl enable --now mongod
+          until mongosh --quiet --eval 'db.runCommand({ping:1}).ok' >/dev/null 2>&1; do sleep 3; done
+          mongosh --quiet --eval "db.getSiblingDB('admin').createUser({user:'admin',pwd:'Mongo12345',roles:['root']})"
+          printf '\nsecurity:\n  authorization: enabled\n' >> /etc/mongod.conf
+          systemctl restart mongod
+          URI="mongodb://admin:Mongo12345@localhost:27017/?authSource=admin"
+          until mongosh "$URI" --quiet --eval 'db.runCommand({ping:1}).ok' >/dev/null 2>&1; do sleep 3; done
+          curl -fsSL "https://raw.githubusercontent.com/HugoFernandezDev/Evaluacion_Final-/main/bd-scripts-agropacayales/02_mongodb_agropacayales_compass_atlas.js" -o /root/init_mongodb.js
+          mongosh "$URI" /root/init_mongodb.js
+          sed -i 's/bindIp: 127.0.0.1/bindIp: 0.0.0.0/' /etc/mongod.conf
+          systemctl restart mongod
+          echo "MONGODB EXTERNO LISTO"
+      Tags: [{Key: Name, Value: ec2-mongodb}]
+
+  K8sMaster:
+    Type: AWS::EC2::Instance
+    DependsOn: [RdsSqlServer, Ec2MongoDb, K8sInternalAllTraffic]
+    Properties:
+      ImageId: !Ref UbuntuAmi
+      InstanceType: t3.small
+      KeyName: !Ref KeyName
+      IamInstanceProfile: LabInstanceProfile
+      SubnetId: !Ref PublicSubnetA
+      SecurityGroupIds: [!GetAtt K8sSecurityGroup.GroupId]
+      BlockDeviceMappings:
+        - {DeviceName: /dev/sda1, Ebs: {VolumeSize: 20, VolumeType: gp3}}
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          echo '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'|base64 -d|xz -d>/root/master-bootstrap.sh
+          chmod +x /root/master-bootstrap.sh
+          RDS_HOST=${RdsSqlServer.Endpoint.Address} MONGO_IP=${Ec2MongoDb.PrivateIp} DOCKER_USER=${DockerUser} IMG_TAG=${ImageTag} K3S_TOKEN=agropacayales-final-2026 bash /root/master-bootstrap.sh
+      Tags: [{Key: Name, Value: k8s-master}]
+
+  K8sNodeFrontend:
+    Type: AWS::EC2::Instance
+    DependsOn: [K8sMaster]
+    Properties:
+      ImageId: !Ref UbuntuAmi
+      InstanceType: t3.small
+      KeyName: !Ref KeyName
+      IamInstanceProfile: LabInstanceProfile
+      SubnetId: !Ref PublicSubnetA
+      SecurityGroupIds: [!GetAtt K8sSecurityGroup.GroupId]
+      BlockDeviceMappings:
+        - {DeviceName: /dev/sda1, Ebs: {VolumeSize: 20, VolumeType: gp3}}
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          exec > >(tee -a /var/log/k3s-worker.log) 2>&1
+          apt-get update -y && apt-get install -y curl netcat-openbsd
+          until nc -z -w 3 ${K8sMaster.PrivateIp} 6443; do sleep 10; done
+          curl -sfL https://get.k3s.io | K3S_URL="https://${K8sMaster.PrivateIp}:6443" K3S_TOKEN="agropacayales-final-2026"             sh -s - agent --node-name k8s-node-frontend --node-label "role=frontend" --node-taint "role=frontend:NoSchedule"
+      Tags: [{Key: Name, Value: k8s-node-frontend}]
+
+  K8sNodeBackend1:
+    Type: AWS::EC2::Instance
+    DependsOn: [K8sMaster]
+    Properties:
+      ImageId: !Ref UbuntuAmi
+      InstanceType: t3.medium
+      KeyName: !Ref KeyName
+      IamInstanceProfile: LabInstanceProfile
+      SubnetId: !Ref PublicSubnetA
+      SecurityGroupIds: [!GetAtt K8sSecurityGroup.GroupId]
+      BlockDeviceMappings:
+        - {DeviceName: /dev/sda1, Ebs: {VolumeSize: 20, VolumeType: gp3}}
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          exec > >(tee -a /var/log/k3s-worker.log) 2>&1
+          fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+          apt-get update -y && apt-get install -y curl netcat-openbsd
+          until nc -z -w 3 ${K8sMaster.PrivateIp} 6443; do sleep 10; done
+          curl -sfL https://get.k3s.io | K3S_URL="https://${K8sMaster.PrivateIp}:6443" K3S_TOKEN="agropacayales-final-2026"             sh -s - agent --node-name k8s-node-backend1 --node-label "role=backend1" --node-taint "role=backend1:NoSchedule"
+      Tags: [{Key: Name, Value: k8s-node-backend1}]
+
+  K8sNodeBackend2:
+    Type: AWS::EC2::Instance
+    DependsOn: [K8sMaster]
+    Properties:
+      ImageId: !Ref UbuntuAmi
+      InstanceType: t3.small
+      KeyName: !Ref KeyName
+      IamInstanceProfile: LabInstanceProfile
+      SubnetId: !Ref PublicSubnetA
+      SecurityGroupIds: [!GetAtt K8sSecurityGroup.GroupId]
+      BlockDeviceMappings:
+        - {DeviceName: /dev/sda1, Ebs: {VolumeSize: 20, VolumeType: gp3}}
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          exec > >(tee -a /var/log/k3s-worker.log) 2>&1
+          fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+          apt-get update -y && apt-get install -y curl netcat-openbsd
+          until nc -z -w 3 ${K8sMaster.PrivateIp} 6443; do sleep 10; done
+          curl -sfL https://get.k3s.io | K3S_URL="https://${K8sMaster.PrivateIp}:6443" K3S_TOKEN="agropacayales-final-2026"             sh -s - agent --node-name k8s-node-backend2 --node-label "role=backend2" --node-taint "role=backend2:NoSchedule"
+      Tags: [{Key: Name, Value: k8s-node-backend2}]
+
+  K8sNodeObservability:
+    Type: AWS::EC2::Instance
+    DependsOn: [K8sMaster]
+    Properties:
+      ImageId: !Ref UbuntuAmi
+      InstanceType: t3.large
+      KeyName: !Ref KeyName
+      IamInstanceProfile: LabInstanceProfile
+      SubnetId: !Ref PublicSubnetA
+      SecurityGroupIds: [!GetAtt K8sSecurityGroup.GroupId]
+      BlockDeviceMappings:
+        - {DeviceName: /dev/sda1, Ebs: {VolumeSize: 30, VolumeType: gp3}}
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          exec > >(tee -a /var/log/k3s-worker.log) 2>&1
+          fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+          apt-get update -y && apt-get install -y curl netcat-openbsd
+          until nc -z -w 3 ${K8sMaster.PrivateIp} 6443; do sleep 10; done
+          curl -sfL https://get.k3s.io | K3S_URL="https://${K8sMaster.PrivateIp}:6443" K3S_TOKEN="agropacayales-final-2026"             sh -s - agent --node-name k8s-node-observability --node-label "role=observability" --node-taint "role=observability:NoSchedule"
+      Tags: [{Key: Name, Value: k8s-node-observability}]
+
+Outputs:
+  FrontendURL:
+    Value: !Sub http://${K8sNodeFrontend.PublicIp}:30000
+    Description: Nodo 1 (role=frontend) - Frontend AgroPacayales React+Nginx
+  Backend1SwaggerURL:
+    Value: !Sub http://${K8sNodeBackend1.PublicIp}:30001/swagger-ui.html
+    Description: Nodo 2 (role=backend1) - Backend 1 Spring WebFlux Swagger UI
+  Backend2SwaggerURL:
+    Value: !Sub http://${K8sNodeBackend2.PublicIp}:30002/docs/
+    Description: Nodo 3 (role=backend2) - Backend 2 Flask Analitico Swagger UI
+  PrometheusTargetsURL:
+    Value: !Sub http://${K8sNodeObservability.PublicIp}:30090/targets
+    Description: Nodo 4 (role=observability) - Prometheus Targets UP
+  GrafanaDashboardURL:
+    Value: !Sub http://${K8sNodeObservability.PublicIp}:30300
+    Description: Nodo 4 (role=observability) - Grafana (admin / AgroPacayales2026!)
+  RdsSqlServerEndpoint:
+    Value: !Sub ${RdsSqlServer.Endpoint.Address}:1433
+    Description: Amazon RDS SQL Server Express (acceso privado desde sg-agropacayales-k8s-cluster)
+  Ec2MongoDbPrivateIp:
+    Value: !Sub ${Ec2MongoDb.PrivateIp}:27017
+    Description: EC2 Externa MongoDB 8.0 (acceso privado desde sg-agropacayales-k8s-cluster)
+  K8sMasterPublicIp:
+    Value: !GetAtt K8sMaster.PublicIp
+    Description: Control Plane K3s (conectar via EC2 Instance Connect y ejecutar /home/ubuntu/verificar-sustentacion.sh)

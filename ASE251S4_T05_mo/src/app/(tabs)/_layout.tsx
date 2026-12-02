@@ -1,8 +1,15 @@
 import { Tabs } from 'expo-router';
 import { AppIcon } from '../../components/common';
 import { COLORS } from '../../constants';
+import { useAuthStore } from '../../store';
+import { canManageFieldRecords, isOperator, isSupervisorOrAdmin } from '../../utils';
 
 export default function TabsLayout() {
+  const { session } = useAuthStore();
+  const showManagement = isSupervisorOrAdmin(session);
+  const showTasks = showManagement || isOperator(session);
+  const showFieldRecords = canManageFieldRecords(session);
+
   return (
     <Tabs
       screenOptions={{
@@ -43,6 +50,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="my-tasks"
         options={{
+          href: showTasks ? '/(tabs)/my-tasks' : null,
           title: 'Mis Labores',
           tabBarIcon: ({ color, focused }) => (
             <AppIcon
@@ -56,6 +64,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="field-records"
         options={{
+          href: showFieldRecords ? '/(tabs)/field-records' : null,
           title: 'Fichas',
           headerTitle: 'Fichas de Campo',
           tabBarIcon: ({ color, focused }) => (
@@ -70,6 +79,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="analytics"
         options={{
+          href: showManagement ? '/(tabs)/analytics' : null,
           title: 'Analítica',
           headerTitle: 'Dashboard Analítico',
           tabBarIcon: ({ color, focused }) => (

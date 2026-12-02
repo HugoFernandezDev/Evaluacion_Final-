@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowUpRight,
+  ClipboardCheck,
   ClipboardList,
   Database,
   Droplets,
@@ -128,40 +129,66 @@ export const HomePage: React.FC = () => {
       </div>
 
       <div className="enterprise-modules-grid">
-        <Link to="/supplies" className="ent-module-card">
-          <div className="ent-card-header">
-            <div className="ent-icon" style={{ background: '#dcfce7', color: '#16a34a' }}>
-              <Package size={22} />
+        {canAccess('/my-tasks') && (
+          <Link to="/my-tasks" className="ent-module-card ent-card-featured">
+            <div className="ent-card-header">
+              <div className="ent-icon" style={{ background: '#dcfce7', color: '#15803d' }}>
+                <ClipboardCheck size={22} />
+              </div>
+              <span className="ent-tag" style={{ background: '#15803d', color: '#fff' }}>
+                Evidencia Fotográfica
+              </span>
             </div>
-            <span className="ent-tag">Catálogo GlobalG.A.P.</span>
-          </div>
-          <h4>Almacén de Insumos</h4>
-          <p>
-            Catálogo de fertilizantes, pesticidas y semillas con validación de stock y precios.
-          </p>
-          <div className="ent-card-footer">
-            <span>Abrir catálogo</span>
-            <ArrowUpRight size={16} />
-          </div>
-        </Link>
+            <h4>Mis Labores Asignadas</h4>
+            <p>
+              Consulta tus labores programadas y márcalas como realizadas adjuntando foto de
+              evidencia obligatoria.
+            </p>
+            <div className="ent-card-footer">
+              <span>Abrir mis labores</span>
+              <ArrowUpRight size={16} />
+            </div>
+          </Link>
+        )}
 
-        <Link to="/plots" className="ent-module-card">
-          <div className="ent-card-header">
-            <div className="ent-icon" style={{ background: '#e0f2fe', color: '#0284c7' }}>
-              <MapPin size={22} />
+        {canAccess('/supplies') && (
+          <Link to="/supplies" className="ent-module-card">
+            <div className="ent-card-header">
+              <div className="ent-icon" style={{ background: '#dcfce7', color: '#16a34a' }}>
+                <Package size={22} />
+              </div>
+              <span className="ent-tag">Catálogo GlobalG.A.P.</span>
             </div>
-            <span className="ent-tag">Zonificación Agrícola</span>
-          </div>
-          <h4>Sectores y Parcelas</h4>
-          <p>
-            Zonificación de suelos (franco arenoso/limoso), hectáreas y monitoreo de riego
-            tecnificado.
-          </p>
-          <div className="ent-card-footer">
-            <span>Ver parcelas</span>
-            <ArrowUpRight size={16} />
-          </div>
-        </Link>
+            <h4>Almacén de Insumos</h4>
+            <p>
+              Catálogo de fertilizantes, pesticidas y semillas con validación de stock y precios.
+            </p>
+            <div className="ent-card-footer">
+              <span>Abrir catálogo</span>
+              <ArrowUpRight size={16} />
+            </div>
+          </Link>
+        )}
+
+        {canAccess('/plots') && (
+          <Link to="/plots" className="ent-module-card">
+            <div className="ent-card-header">
+              <div className="ent-icon" style={{ background: '#e0f2fe', color: '#0284c7' }}>
+                <MapPin size={22} />
+              </div>
+              <span className="ent-tag">Zonificación Agrícola</span>
+            </div>
+            <h4>Sectores y Parcelas</h4>
+            <p>
+              Zonificación de suelos (franco arenoso/limoso), hectáreas y monitoreo de riego
+              tecnificado.
+            </p>
+            <div className="ent-card-footer">
+              <span>Ver parcelas</span>
+              <ArrowUpRight size={16} />
+            </div>
+          </Link>
+        )}
 
         {canAccess('/users') && (
           <Link to="/users" className="ent-module-card">
@@ -204,88 +231,98 @@ export const HomePage: React.FC = () => {
           </Link>
         )}
 
-        <Link to="/crops" className="ent-module-card">
-          <div className="ent-card-header">
-            <div className="ent-icon" style={{ background: '#ecfdf5', color: '#059669' }}>
-              <Sprout size={22} />
+        {canAccess('/crops') && (
+          <Link to="/crops" className="ent-module-card">
+            <div className="ent-card-header">
+              <div className="ent-icon" style={{ background: '#ecfdf5', color: '#059669' }}>
+                <Sprout size={22} />
+              </div>
+              <span className="ent-tag">SQL Server 2022</span>
             </div>
-            <span className="ent-tag">SQL Server 2022</span>
-          </div>
-          <h4>Ciclos de Cultivo</h4>
-          <p>
-            Planificación de siembra, variedades (Hass, Biloxi, Red Globe) y requerimientos
-            climáticos.
-          </p>
-          <div className="ent-card-footer">
-            <span>Ver cultivos</span>
-            <ArrowUpRight size={16} />
-          </div>
-        </Link>
+            <h4>Ciclos de Cultivo</h4>
+            <p>
+              Planificación de siembra, variedades (Hass, Biloxi, Red Globe) y requerimientos
+              climáticos.
+            </p>
+            <div className="ent-card-footer">
+              <span>Ver cultivos</span>
+              <ArrowUpRight size={16} />
+            </div>
+          </Link>
+        )}
 
-        <Link to="/harvests" className="ent-module-card">
-          <div className="ent-card-header">
-            <div className="ent-icon" style={{ background: '#ffedd5', color: '#ea580c' }}>
-              <Truck size={22} />
+        {canAccess('/harvests') && (
+          <Link to="/harvests" className="ent-module-card">
+            <div className="ent-card-header">
+              <div className="ent-icon" style={{ background: '#ffedd5', color: '#ea580c' }}>
+                <Truck size={22} />
+              </div>
+              <span className="ent-tag">SQL Server 2022</span>
             </div>
-            <span className="ent-tag">SQL Server 2022</span>
-          </div>
-          <h4>Registro de Cosechas</h4>
-          <p>
-            Control de lotes cosechados, kilos óptimos y cálculo de mermas con alerta de límite del
-            20%.
-          </p>
-          <div className="ent-card-footer">
-            <span>Ver cosechas</span>
-            <ArrowUpRight size={16} />
-          </div>
-        </Link>
+            <h4>Registro de Cosechas</h4>
+            <p>
+              Control de lotes cosechados, kilos óptimos y cálculo de mermas con alerta de límite del
+              20%.
+            </p>
+            <div className="ent-card-footer">
+              <span>Ver cosechas</span>
+              <ArrowUpRight size={16} />
+            </div>
+          </Link>
+        )}
 
-        <Link to="/field-records" className="ent-module-card">
-          <div className="ent-card-header">
-            <div className="ent-icon" style={{ background: '#f1f5f9', color: '#334155' }}>
-              <ClipboardList size={22} />
+        {canAccess('/field-records') && (
+          <Link to="/field-records" className="ent-module-card">
+            <div className="ent-card-header">
+              <div className="ent-icon" style={{ background: '#f1f5f9', color: '#334155' }}>
+                <ClipboardList size={22} />
+              </div>
+              <span className="ent-tag">Diario Agronómico</span>
             </div>
-            <span className="ent-tag">Diario Agronómico</span>
-          </div>
-          <h4>Fichas de Campo</h4>
-          <p>
-            Seguimiento técnico por parcela y monitoreo de etapas fenológicas de exportación.
-          </p>
-          <div className="ent-card-footer">
-            <span>Ver fichas</span>
-            <ArrowUpRight size={16} />
-          </div>
-        </Link>
+            <h4>Fichas de Campo</h4>
+            <p>
+              Seguimiento técnico por parcela y monitoreo de etapas fenológicas de exportación.
+            </p>
+            <div className="ent-card-footer">
+              <span>Ver fichas</span>
+              <ArrowUpRight size={16} />
+            </div>
+          </Link>
+        )}
 
-        <Link to="/activities" className="ent-module-card">
-          <div className="ent-card-header">
-            <div className="ent-icon" style={{ background: '#ecfeff', color: '#0891b2' }}>
-              <Wrench size={22} />
+        {canAccess('/activities') && (
+          <Link to="/activities" className="ent-module-card">
+            <div className="ent-card-header">
+              <div className="ent-icon" style={{ background: '#ecfeff', color: '#0891b2' }}>
+                <Wrench size={22} />
+              </div>
+              <span className="ent-tag">Labores Culturales</span>
             </div>
-            <span className="ent-tag">Labores Culturales</span>
-          </div>
-          <h4>Labores de Campo</h4>
-          <p>Programación de podas, fumigaciones y aplicaciones de fertilizantes por cultivo.</p>
-          <div className="ent-card-footer">
-            <span>Ver labores</span>
-            <ArrowUpRight size={16} />
-          </div>
-        </Link>
+            <h4>Labores de Campo</h4>
+            <p>Programación de podas, fumigaciones y aplicaciones de fertilizantes por cultivo.</p>
+            <div className="ent-card-footer">
+              <span>Ver labores</span>
+              <ArrowUpRight size={16} />
+            </div>
+          </Link>
+        )}
 
-        <Link to="/assignments" className="ent-module-card">
-          <div className="ent-card-header">
-            <div className="ent-icon" style={{ background: '#fef2f2', color: '#dc2626' }}>
-              <UserCheck size={22} />
+        {canAccess('/assignments') && (
+          <Link to="/assignments" className="ent-module-card">
+            <div className="ent-card-header">
+              <div className="ent-icon" style={{ background: '#fef2f2', color: '#dc2626' }}>
+                <UserCheck size={22} />
+              </div>
+              <span className="ent-tag">Distribución Cuadrillas</span>
             </div>
-            <span className="ent-tag">Distribución Cuadrillas</span>
-          </div>
-          <h4>Asignación de Personal</h4>
-          <p>Planificación de cuadrillas operativas en campo coordinadas por supervisor.</p>
-          <div className="ent-card-footer">
-            <span>Ver asignaciones</span>
-            <ArrowUpRight size={16} />
-          </div>
-        </Link>
+            <h4>Asignación de Personal</h4>
+            <p>Planificación de cuadrillas operativas en campo coordinadas por supervisor.</p>
+            <div className="ent-card-footer">
+              <span>Ver asignaciones</span>
+              <ArrowUpRight size={16} />
+            </div>
+          </Link>
+        )}
       </div>
 
       <div className="cloud-topology-card" style={{ marginTop: 32 }}>

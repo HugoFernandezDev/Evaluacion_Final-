@@ -39,14 +39,21 @@ export function useOperatorTasks(userId?: string) {
   }, [data, filter, getTaskStatus]);
 
   const completeTask = useCallback(
-    async (task: OperatorTaskDto) => {
+    async (task: OperatorTaskDto, hasPhotoEvidence = false) => {
+      if (!hasPhotoEvidence) {
+        showAlert(
+          'Foto de evidencia obligatoria',
+          'Debe adjuntar primero una fotografía de evidencia (Cámara o Galería) antes de marcar esta actividad como realizada.',
+        );
+        return;
+      }
       if (isCompletingRef.current) return;
       isCompletingRef.current = true;
 
       const { activityId } = task;
       const confirmed = await confirmAction(
-        'Finalizar labor agrícola',
-        `¿Confirma que culminó la labor "${task.activityType}" en el cultivo "${task.cropName ?? 'de campo'}"? Se descontarán automáticamente los insumos utilizados.`,
+        'Confirmar actividad realizada',
+        `¿Confirma que culminó la labor "${task.activityType}" en el cultivo "${task.cropName ?? 'de campo'}" con su foto de evidencia? Se descontarán automáticamente los insumos utilizados.`,
       );
       if (!confirmed) {
         isCompletingRef.current = false;
@@ -58,8 +65,8 @@ export function useOperatorTasks(userId?: string) {
         await OperatorTaskService.completeTask(activityId);
         setTaskStatuses((prev) => ({ ...prev, [activityId]: 'completed' }));
         showAlert(
-          'Labor completada con éxito',
-          'La labor fue registrada como finalizada y el inventario de insumos fue actualizado automáticamente en el sistema.',
+          'Actividad realizada con éxito',
+          'La labor fue registrada como completada con su foto de evidencia y el inventario de insumos fue actualizado automáticamente.',
         );
         await reload();
       } catch (err) {
@@ -76,12 +83,12 @@ export function useOperatorTasks(userId?: string) {
   );
 
   const changeTaskStatus = useCallback(
-    async (task: OperatorTaskDto, nextStatus: OperatorTaskStatus) => {
+    async (task: OperatorTaskDto, nextStatus: OperatorTaskStatus, hasPhotoEvidence = false) => {
       const currentStatus = getTaskStatus(task);
       if (currentStatus === nextStatus) return;
 
       if (nextStatus === 'completed') {
-        await completeTask(task);
+        await completeTask(task, hasPhotoEvidence);
         return;
       }
 
@@ -89,7 +96,7 @@ export function useOperatorTasks(userId?: string) {
       if (nextStatus === 'in_progress') {
         showAlert(
           'Labor En Proceso',
-          `Ha iniciado la labor "${task.activityType}" en el lote/cultivo "${task.cropName ?? 'de campo'}". Recuerde finalizarla al terminar la jornada.`,
+          `Ha iniciado la labor "${task.activityType}" en el lote/cultivo "${task.cropName ?? 'de campo'}". Recuerde adjuntar su foto de evidencia para marcarla como realizada.`,
         );
       }
     },

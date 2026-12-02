@@ -8,7 +8,7 @@ import { Navbar } from '../shared/components/Navbar';
 import { Sidebar } from '../shared/components/Sidebar';
 import { hasAllowedRole } from '../shared/constants/roles';
 import type { UserRole } from '../shared/constants/roles';
-import { getRouteRoles } from '../shared/constants/routeAccess';
+import { getDefaultRouteForRole, getRouteRoles } from '../shared/constants/routeAccess';
 
 const renderCropGrowthPreview: RenderGrowthPreview = (subject, onClose) => (
   <CropGrowthPreview subject={subject} onClose={onClose} />
@@ -19,6 +19,9 @@ const LoginPage = lazy(() =>
 );
 const HomePage = lazy(() =>
   import('../features/home/pages/HomePage').then((mod) => ({ default: mod.HomePage })),
+);
+const MyTasksPage = lazy(() =>
+  import('../features/my-tasks/pages/MyTasksPage').then((mod) => ({ default: mod.MyTasksPage })),
 );
 const DashboardPage = lazy(() =>
   import('../features/dashboard/pages/DashboardPage').then((mod) => ({
@@ -131,11 +134,19 @@ const ProtectedLayout: React.FC<ProtectedLayoutProps> = ({ children, allowedRole
 };
 
 const PublicOnlyRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated } = useSession();
+  const { isAuthenticated, user } = useSession();
   if (isAuthenticated) {
-    return <Navigate to="/home" replace />;
+    return <Navigate to={getDefaultRouteForRole(user?.role)} replace />;
   }
   return <Suspense fallback={<RouteLoadingFallback />}>{children}</Suspense>;
+};
+
+const RoleHomeRedirect: React.FC = () => {
+  const { isAuthenticated, user } = useSession();
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+  return <Navigate to={getDefaultRouteForRole(user?.role)} replace />;
 };
 
 export const AppRouter: React.FC = () => {
@@ -154,8 +165,16 @@ export const AppRouter: React.FC = () => {
         <Route
           path="/home"
           element={
-            <ProtectedLayout>
+            <ProtectedLayout allowedRoles={getRouteRoles('/home')}>
               <HomePage />
+            </ProtectedLayout>
+          }
+        />
+        <Route
+          path="/my-tasks"
+          element={
+            <ProtectedLayout allowedRoles={getRouteRoles('/my-tasks')}>
+              <MyTasksPage />
             </ProtectedLayout>
           }
         />
@@ -170,7 +189,7 @@ export const AppRouter: React.FC = () => {
         <Route
           path="/plots"
           element={
-            <ProtectedLayout>
+            <ProtectedLayout allowedRoles={getRouteRoles('/plots')}>
               <PlotsPage renderGrowthPreview={renderCropGrowthPreview} />
             </ProtectedLayout>
           }
@@ -178,7 +197,7 @@ export const AppRouter: React.FC = () => {
         <Route
           path="/crops"
           element={
-            <ProtectedLayout>
+            <ProtectedLayout allowedRoles={getRouteRoles('/crops')}>
               <CropsPage renderGrowthPreview={renderCropGrowthPreview} />
             </ProtectedLayout>
           }
@@ -186,7 +205,7 @@ export const AppRouter: React.FC = () => {
         <Route
           path="/field-records"
           element={
-            <ProtectedLayout>
+            <ProtectedLayout allowedRoles={getRouteRoles('/field-records')}>
               <FieldRecordsPage />
             </ProtectedLayout>
           }
@@ -194,7 +213,7 @@ export const AppRouter: React.FC = () => {
         <Route
           path="/harvests"
           element={
-            <ProtectedLayout>
+            <ProtectedLayout allowedRoles={getRouteRoles('/harvests')}>
               <HarvestsPage />
             </ProtectedLayout>
           }
@@ -202,7 +221,7 @@ export const AppRouter: React.FC = () => {
         <Route
           path="/harvests/new"
           element={
-            <ProtectedLayout>
+            <ProtectedLayout allowedRoles={getRouteRoles('/harvests/new')}>
               <NewHarvestPage />
             </ProtectedLayout>
           }
@@ -210,7 +229,7 @@ export const AppRouter: React.FC = () => {
         <Route
           path="/supplies"
           element={
-            <ProtectedLayout>
+            <ProtectedLayout allowedRoles={getRouteRoles('/supplies')}>
               <SuppliesPage />
             </ProtectedLayout>
           }
@@ -218,7 +237,7 @@ export const AppRouter: React.FC = () => {
         <Route
           path="/activities"
           element={
-            <ProtectedLayout>
+            <ProtectedLayout allowedRoles={getRouteRoles('/activities')}>
               <ActivitiesPage />
             </ProtectedLayout>
           }
@@ -226,7 +245,7 @@ export const AppRouter: React.FC = () => {
         <Route
           path="/activities/new"
           element={
-            <ProtectedLayout>
+            <ProtectedLayout allowedRoles={getRouteRoles('/activities/new')}>
               <NewActivityPage />
             </ProtectedLayout>
           }
@@ -234,7 +253,7 @@ export const AppRouter: React.FC = () => {
         <Route
           path="/assignments"
           element={
-            <ProtectedLayout>
+            <ProtectedLayout allowedRoles={getRouteRoles('/assignments')}>
               <AssignmentsPage />
             </ProtectedLayout>
           }
@@ -242,7 +261,7 @@ export const AppRouter: React.FC = () => {
         <Route
           path="/assignments/new"
           element={
-            <ProtectedLayout>
+            <ProtectedLayout allowedRoles={getRouteRoles('/assignments/new')}>
               <NewAssignmentPage />
             </ProtectedLayout>
           }
@@ -256,7 +275,7 @@ export const AppRouter: React.FC = () => {
           }
         />
 
-        <Route path="*" element={<Navigate to="/home" replace />} />
+        <Route path="*" element={<RoleHomeRedirect />} />
       </Routes>
     </BrowserRouter>
   );

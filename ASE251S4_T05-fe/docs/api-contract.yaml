@@ -265,6 +265,20 @@ paths:
       summary: Ruta canónica de detalle de labor
       parameters: [{ $ref: '#/components/parameters/Id' }]
       responses: { '200': { description: Actividad encontrada } }
+  /actividades-cultivos/operario/{idUsuario}:
+    get:
+      summary: Lista las labores asignadas a un operario específico
+      parameters:
+        - name: idUsuario
+          in: path
+          required: true
+          schema: { type: string }
+      responses: { '200': { description: Lista de labores del operario } }
+  /actividades-cultivos/{id}/finalizar:
+    patch:
+      summary: Marca una actividad como realizada y descuenta insumos de almacén
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Actividad finalizada } }
 
   /asignaciones:
     get:

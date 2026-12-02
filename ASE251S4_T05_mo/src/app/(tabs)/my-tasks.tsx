@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { AppButton, AppIcon, StatusBadge, SurfaceCard } from '../../components/common';
-import { ErrorBanner, LoadingSpinner } from '../../components/ui';
+import { ErrorBanner, FieldPhotoAttachment, LoadingSpinner } from '../../components/ui';
 import { COLORS, RADIUS, SHADOW } from '../../constants';
 import { useOperatorTasks } from '../../hooks';
 import { useAuthStore } from '../../store';
@@ -21,6 +21,17 @@ const FILTER_LABELS: Record<OperatorTaskFilter, string> = {
 export default function MyTasksScreen() {
   const { session } = useAuthStore();
   const canCreateRecord = canManageFieldRecords(session);
+  const [evidenceByTask, setEvidenceByTask] = useState<Record<number, boolean>>({});
+  const authorName = session
+    ? `${session.firstName} ${session.lastName}`.trim() || session.email
+    : 'Operario de Campo';
+
+  const handleEvidenceChange = useCallback((activityId: number, hasPhoto: boolean) => {
+    setEvidenceByTask((prev) =>
+      prev[activityId] === hasPhoto ? prev : { ...prev, [activityId]: hasPhoto },
+    );
+  }, []);
+
   const {
     data,
     filteredTasks,
@@ -118,6 +129,7 @@ export default function MyTasksScreen() {
             const currentStatus = getTaskStatus(item);
             const isCompleted = currentStatus === 'completed';
             const isInProgress = currentStatus === 'in_progress';
+            const hasPhotoEvidence = Boolean(evidenceByTask[item.activityId]);
             // Only one completion runs at a time because it discounts supply stock.
             const isCompletionBlocked = isCompleted || completingId !== null;
 
@@ -263,8 +275,12 @@ export default function MyTasksScreen() {
                         busy: completingId === item.activityId,
                       }}
                       disabled={isCompletionBlocked}
-                      onPress={() => changeTaskStatus(item, 'completed')}
-                      style={[styles.flowBtn, isCompleted && styles.flowBtnCompleted]}
+                      onPress={() => changeTaskStatus(item, 'completed', hasPhotoEvidence)}
+                      style={[
+                        styles.flowBtn,
+                        isCompleted && styles.flowBtnCompleted,
+                        !isCompleted && !hasPhotoEvidence && styles.disabledBtn,
+                      ]}
                     >
                       <AppIcon
                         name="checkmark-circle-outline"
@@ -283,26 +299,51 @@ export default function MyTasksScreen() {
                   </View>
                 </View>
 
+                <View style={styles.evidenceSection}>
+                  <FieldPhotoAttachment
+                    storageKey={`task_evidence_${item.activityId}`}
+                    title={
+                      isCompleted
+                        ? 'Foto de Evidencia Registrada'
+                        : 'Foto de Evidencia (Obligatoria)'
+                    }
+                    subtitle={
+                      isCompleted
+                        ? 'Comprobante visual de la actividad realizada'
+                        : 'Adjunta una foto antes de marcar la actividad como realizada'
+                    }
+                    authorName={authorName}
+                    editable={!isCompleted}
+                    onChange={(ev) => handleEvidenceChange(item.activityId, Boolean(ev))}
+                  />
+                </View>
+
                 {isCompleted ? (
                   <View style={styles.completedBanner}>
                     <AppIcon name="checkmark-circle" size={18} color={COLORS.primaryDark} />
                     <Text style={styles.completedBannerText}>
-                      Labor completada · Insumos descargados de almacén
-                    </Text>
-                  </View>
-                ) : isInProgress ? (
-                  <View style={styles.inProgressBanner}>
-                    <AppIcon name="flash-outline" size={18} color={COLORS.warning} />
-                    <Text style={styles.inProgressBannerText}>
-                      Labor en ejecución · Toque [Completado] al finalizar
+                      Actividad realizada · Insumos descargados de almacén
                     </Text>
                   </View>
                 ) : (
                   <View style={styles.completeActionWrap}>
+                    {!hasPhotoEvidence ? (
+                      <View style={styles.evidenceRequiredBanner}>
+                        <AppIcon name="camera-outline" size={16} color={COLORS.warningDark} />
+                        <Text style={styles.evidenceRequiredText}>
+                          Adjunta tu foto de evidencia arriba para habilitar Actividad Realizada.
+                        </Text>
+                      </View>
+                    ) : null}
                     <AppButton
-                      title="Finalizar y Registrar Descargo"
-                      icon="checkmark-done-circle-outline"
-                      onPress={() => completeTask(item)}
+                      title={
+                        hasPhotoEvidence
+                          ? 'Actividad Realizada'
+                          : 'Actividad Realizada (Requiere Foto)'
+                      }
+                      icon={hasPhotoEvidence ? 'checkmark-done-circle-outline' : 'camera-outline'}
+                      variant={hasPhotoEvidence ? 'primary' : 'outline'}
+                      onPress={() => completeTask(item, hasPhotoEvidence)}
                       loading={completingId === item.activityId}
                     />
                   </View>
@@ -468,5 +509,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   inProgressBannerText: { fontSize: 13, color: COLORS.warning, fontWeight: '700' },
-  completeActionWrap: { marginTop: 12 },
+  completeActionWrap: { marginTop: 12, gap: 8 },
+  evidenceSection: { marginTop: 12 },
+  evidenceRequiredBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    padding: 10,
+    borderRadius: RADIUS.sm,
+    backgroundColor: COLORS.warningSoft,
+    borderWidth: 1,
+    borderColor: COLORS.warningAccent,
+  },
+  evidenceRequiredText: {
+    flex: 1,
+    fontSize: 12,
+    color: COLORS.warningDark,
+    fontWeight: '600',
+  },
 });
