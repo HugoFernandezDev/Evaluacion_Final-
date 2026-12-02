@@ -478,9 +478,10 @@ Para Kafka, Prometheus, Grafana, labels, taints y Security Groups usa la secció
 | ¿Qué es rollback? | Deshacer todo si algo falla |
 | ¿Qué pasa si Flask cae? | Los eventos esperan en Kafka |
 | ¿Qué pasa si muere un pod? | El Deployment crea otro |
+| ¿De quién es `rdsadmin`? | De AWS RDS; no se borra ni se usa |
 | ¿Qué creó la infraestructura? | CloudFormation |
 
-**Cómo leer este cuadro:** tapa la columna derecha con la mano, responde en voz alta y destapa. Si fallas, vuelve a la sección donde está. Cuando aciertes 8 de 10 ya puedes exponer.
+**Cómo leer este cuadro:** tapa la columna derecha con la mano, responde en voz alta y destapa. Si fallas, vuelve a la sección donde está. Cuando aciertes 9 de 11 ya puedes exponer.
 
 **Si no sabes una respuesta**, di: "Se lo muestro en el código" y busca en la tabla siguiente. No inventes.
 
@@ -618,6 +619,39 @@ En `cultivos`, `estado = 1` es activo y `0` es cosechado o eliminado. El `id_par
 *¿Y si MongoDB falla al liberar la parcela?* "La liberación ocurre dentro del flujo de la transacción SQL: si da error, SQL hace rollback. No es una transacción distribuida, pero evitamos guardar una cosecha con error".
 
 Los otros: Axel usa **usuario** (Mongo) → **asignación** (SQL). Hugo usa **insumo** (Mongo) → **actividad** (SQL), y al *finalizar* descuenta stock en Mongo.
+
+#### ¿Por qué en SSMS aparecen dos bases: `agropacayales_db` y `rdsadmin`?
+
+**Explicación fácil:** imagina que alquilas un departamento. `agropacayales_db` es **tu departamento**, con tus cosas. `rdsadmin` es **el cuarto de máquinas del edificio**: lo usa el administrador (AWS) para el mantenimiento. Los dos están en el mismo edificio, pero el segundo no es tuyo.
+
+| Base | Quién la creó | Qué guarda | ¿La usa nuestro sistema? |
+|---|---|---|---|
+| `agropacayales_db` | Nosotros, con el script SQL que corre solo al levantar | Cultivos, cosechas, actividades, asignaciones y auditoría | **Sí** |
+| `rdsadmin` | **AWS**, al crear RDS | Objetos internos para administrar el servicio | **No** |
+
+**Cómo leer este cuadro:** lee cada fila como una pregunta: ¿quién la hizo?, ¿qué tiene?, ¿la usamos? Solo la primera es nuestra. La segunda viene con RDS para SQL Server, aunque no la pidas.
+
+**¿Por qué no se debe borrar `rdsadmin`?**
+
+1. **AWS la necesita** para tareas de administración del servicio.
+2. **No tenemos permiso:** el usuario maestro `agroadm` no es `sysadmin`; AWS se reserva ese control. Si lo intentas, debería salir un error de permisos. **No lo pruebes en la sustentación.**
+3. **No es un error ni un duplicado:** no es una copia de nuestra base.
+4. **No ganamos nada:** nuestro sistema no la usa, y en RDS pagamos por la instancia y el disco, no por cada base.
+
+**¿Y `agropacayales_db`? Tampoco se borra:** ahí están las transacciones. Si se borra, Spring y Flask fallan al consultar SQL Server. El script podría volver a crearla, pero **solo con los datos de ejemplo**; se pierde lo que registraron.
+
+*¿Y las "Bases de datos del sistema" (`master`, `model`, `msdb`, `tempdb`)?* Esas son propias de **SQL Server**. `rdsadmin` es propia de **Amazon RDS**. Tampoco se tocan.
+
+**Comando para demostrarlo** (solo lee, no cambia nada):
+```sql
+SELECT name, create_date FROM sys.databases ORDER BY name;
+USE agropacayales_db;
+SELECT name FROM sys.tables ORDER BY name;
+```
+La primera línea lista todas las bases; las otras dos muestran que las tablas del proyecto están en `agropacayales_db`.
+
+**Dilo así:**
+> "Nuestra base es `agropacayales_db`. `rdsadmin` la crea Amazon RDS para administrar el servicio; no la creamos ni la usamos, y no se debe borrar. Que aparezca es además una prueba de que estamos en RDS y no en un SQL Server instalado en nuestra PC".
 
 ### 6.4 TSE — un solo request, listar, importar, exportar (3.5 pts)
 
