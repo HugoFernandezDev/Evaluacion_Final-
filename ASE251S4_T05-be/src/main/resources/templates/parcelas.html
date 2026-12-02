@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Reporte de Parcelas</title>
+    <style>
+        @page { size: A4 landscape; margin: 20px; }
+        body { font-family: Helvetica, Arial, sans-serif; font-size: 9px; }
+        h1 { text-align: center; color: #2e7d32; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background-color: #2e7d32; color: #ffffff; padding: 5px; border: 1px solid #999999; }
+        td { padding: 4px; border: 1px solid #999999; }
+        .total { text-align: center; font-weight: bold; margin: 4px 0 10px 0; }
+    </style>
+</head>
+<body>
+    <h1 th:text="'Agro Pacayales - Reporte de Parcelas (' + ${filtro} + ')'">Agro Pacayales - Reporte de Parcelas</h1>
+    <p class="total" th:text="'Total de registros: ' + ${total}">Total de registros</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th><th>Ubicación</th><th>Área (ha)</th><th>Tipo suelo</th><th>Responsable</th>
+                <th>Riego</th><th>Última siembra</th><th>Producción est.</th><th>Cultivo</th>
+                <th>En uso</th><th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="item : ${parcelas}">
+                <td th:text="${item.name}">-</td>
+                <td th:text="${item.location}">-</td>
+                <td th:text="${item.areaHectares}">-</td>
+                <td th:text="${item.soilType}">-</td>
+                <td th:text="${item.responsible}">-</td>
+                <td th:text="${item.irrigationStatus}">-</td>
+                <td th:text="${item.lastPlantingDate}">-</td>
+                <td th:text="${item.estimatedProduction}">-</td>
+                <td th:text="${item.currentCrop}">-</td>
+                <td th:text="${item.inUse} ? 'SI' : 'NO'">-</td>
+                <td th:text="${item.status} ? 'ACTIVO' : 'INACTIVO'">-</td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

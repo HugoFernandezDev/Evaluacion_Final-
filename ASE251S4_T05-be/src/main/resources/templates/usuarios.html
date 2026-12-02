@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Reporte de Usuarios</title>
+    <style>
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 11px;
+        }
+        h1 {
+            text-align: center;
+            color: #2e7d32;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background-color: #2e7d32;
+            color: #ffffff;
+            padding: 6px;
+            border: 1px solid #999999;
+        }
+        td {
+            padding: 5px;
+            border: 1px solid #999999;
+        }
+        tr:nth-child(even) td {
+            background-color: #f1f8e9;
+        }
+        .total { text-align: center; font-weight: bold; margin: 4px 0 10px 0; }
+    </style>
+</head>
+<body>
+    <h1 th:text="'Agro Pacayales - Reporte de Usuarios (' + ${filtro} + ')'">Agro Pacayales - Reporte de Usuarios</h1>
+    <p class="total" th:text="'Total de registros: ' + ${total}">Total de registros</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th><th>Apellido</th><th>Correo</th><th>Rol</th>
+                <th>F. Nacimiento</th><th>F. Contratación</th><th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="item : ${usuarios}">
+                <td th:text="${item.firstName}">-</td>
+                <td th:text="${item.lastName}">-</td>
+                <td th:text="${item.email}">-</td>
+                <td th:text="${item.role}">-</td>
+                <td th:text="${item.birthDate}">-</td>
+                <td th:text="${item.hireDate}">-</td>
+                <td th:text="${item.status} ? 'ACTIVO' : 'INACTIVO'">-</td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

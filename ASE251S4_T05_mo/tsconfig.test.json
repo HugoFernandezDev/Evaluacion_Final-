@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "ignoreDeprecations": "6.0",
+    "esModuleInterop": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "outDir": ".test-dist",
+    "rootDir": "src"
+  },
+  "include": [
+    "src/__tests__/**/*.ts",
+    "src/utils/entities.ts",
+    "src/utils/forms.ts",
+    "src/utils/permissions.ts",
+    "src/utils/format.ts",
+    "src/services/api-client.service.ts",
+    "src/services/wire-mapper.service.ts",
+    "src/store/data-revision.store.ts",
+    "src/constants/api.ts",
+    "src/constants/config.ts",
+    "src/constants/domain.ts",
+    "src/types/**/*.ts"
+  ]
+}

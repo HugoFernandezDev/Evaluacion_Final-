@@ -1,0 +1,1298 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Backend Analítico AgroPacayales - API de Indicadores",
+    "description": "API REST modular (Flask + Pandas) para 18 indicadores analíticos (6 por estudiante: Ana Félix, Hugo Fernández, Axel Huapaya) con soporte de filtros dinámicos, validación Pydantic y persistencia políglota (SQL Server + MongoDB).",
+    "version": "2.0.0",
+    "contact": {
+      "name": "Equipo T05 - AgroPacayales",
+      "email": "hugo.fernandez@vallegrande.edu.pe"
+    }
+  },
+  "basePath": "/",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "tags": [
+    {
+      "name": "Estado del Sistema",
+      "description": "Comprobación de operatividad y estado de conexión a bases de datos"
+    },
+    {
+      "name": "Ana Félix - Cosechas",
+      "description": "Indicadores de cosecha, calidad exportable y rendimiento por parcela (A1 - A6)"
+    },
+    {
+      "name": "Hugo Fernández - Actividades e Insumos",
+      "description": "Indicadores de labores de campo, costos, inventario y consumo de insumos (H1 - H6)"
+    },
+    {
+      "name": "Axel Huapaya - Personal y Mano de Obra",
+      "description": "Indicadores de horas, costos laborales, asignación por actividad y tipos de suelo (X1 - X6)"
+    },
+    {
+      "name": "Servicios Analíticos de Presupuesto",
+      "description": "Pipelines nativos de agregación en MongoDB Atlas"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "tags": [
+          "Estado del Sistema"
+        ],
+        "summary": "Verificar estado del backend",
+        "description": "Comprueba que el servidor Flask esté activo y listo para responder.",
+        "responses": {
+          "200": {
+            "description": "Backend operativo"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "Estado del Sistema"
+        ],
+        "summary": "Healthcheck de servicios y bases de datos",
+        "description": "Devuelve el estado UP/DOWN de MongoDB y SQL Server.",
+        "responses": {
+          "200": {
+            "description": "Estado del sistema"
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/indicadores": {
+      "get": {
+        "tags": [
+          "Estado del Sistema"
+        ],
+        "summary": "Catálogo de los 18 indicadores analíticos",
+        "description": "Lista los 18 indicadores clasificados por estudiante.",
+        "responses": {
+          "200": {
+            "description": "Catálogo de indicadores"
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/cosechas/resumen": {
+      "get": {
+        "tags": [
+          "Ana Félix - Cosechas"
+        ],
+        "summary": "[A1] Resumen general de cosechas (Cards)",
+        "description": "Muestra total cosechas, kilos óptimos, merma, kilos totales y tasa de merma/eficiencia con filtros opcionales.",
+        "parameters": [
+          {
+            "name": "fecha_inicio",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha inicio del rango (YYYY-MM-DD)",
+            "example": "2026-03-01"
+          },
+          {
+            "name": "fecha_fin",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha fin del rango (YYYY-MM-DD)",
+            "example": "2026-03-31"
+          },
+          {
+            "name": "cultivo",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Nombre del cultivo (Palta Hass, Maíz...)",
+            "example": "Palta Hass"
+          },
+          {
+            "name": "responsable",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Nombre del responsable de cosecha",
+            "example": "Ana Félix"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Métricas de cosechas"
+          },
+          "422": {
+            "description": "Parámetros de consulta inválidos",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Datos de entrada inválidos"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/cosechas/calidad": {
+      "get": {
+        "tags": [
+          "Ana Félix - Cosechas"
+        ],
+        "summary": "[A2] Calidad de cosecha: óptimo vs merma (Circular)",
+        "description": "Distribución porcentual de fruta exportable frente a merma con filtros opcionales.",
+        "parameters": [
+          {
+            "name": "fecha_inicio",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha inicio del rango (YYYY-MM-DD)",
+            "example": "2026-03-01"
+          },
+          {
+            "name": "fecha_fin",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha fin del rango (YYYY-MM-DD)",
+            "example": "2026-03-31"
+          },
+          {
+            "name": "cultivo",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Nombre del cultivo (Palta Hass, Maíz...)",
+            "example": "Palta Hass"
+          },
+          {
+            "name": "responsable",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Nombre del responsable de cosecha",
+            "example": "Ana Félix"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Distribución de calidad"
+          },
+          "422": {
+            "description": "Parámetros de consulta inválidos",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Datos de entrada inválidos"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/cosechas/por-cultivo": {
+      "get": {
+        "tags": [
+          "Ana Félix - Cosechas"
+        ],
+        "summary": "[A3] Producción y merma por cultivo (Barras)",
+        "description": "Kilos óptimos, merma y tasa de merma por cultivo con filtros opcionales y límite top.",
+        "parameters": [
+          {
+            "name": "fecha_inicio",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha inicio del rango (YYYY-MM-DD)",
+            "example": "2026-03-01"
+          },
+          {
+            "name": "fecha_fin",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha fin del rango (YYYY-MM-DD)",
+            "example": "2026-03-31"
+          },
+          {
+            "name": "responsable",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Nombre del responsable de cosecha",
+            "example": "Ana Félix"
+          },
+          {
+            "name": "top",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "Límite de registros a retornar (1-100)",
+            "example": 10
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Producción por cultivo"
+          },
+          "422": {
+            "description": "Parámetros de consulta inválidos",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Datos de entrada inválidos"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/cosechas/mensual": {
+      "get": {
+        "tags": [
+          "Ana Félix - Cosechas"
+        ],
+        "summary": "[A4] Evolución mensual de cosechas (Línea / Barras)",
+        "description": "Serie temporal YYYY-MM con producción y merma mensual.",
+        "parameters": [
+          {
+            "name": "fecha_inicio",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha inicio del rango (YYYY-MM-DD)",
+            "example": "2026-03-01"
+          },
+          {
+            "name": "fecha_fin",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha fin del rango (YYYY-MM-DD)",
+            "example": "2026-03-31"
+          },
+          {
+            "name": "cultivo",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Nombre del cultivo (Palta Hass, Maíz...)",
+            "example": "Palta Hass"
+          },
+          {
+            "name": "responsable",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Nombre del responsable de cosecha",
+            "example": "Ana Félix"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Evolución temporal mensual"
+          },
+          "422": {
+            "description": "Parámetros de consulta inválidos",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Datos de entrada inválidos"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/cosechas/por-responsable": {
+      "get": {
+        "tags": [
+          "Ana Félix - Cosechas"
+        ],
+        "summary": "[A5] Desempeño de cosecha por responsable (Tabla)",
+        "description": "Cantidad de cosechas, volumen cosechado y porcentaje de merma por responsable.",
+        "parameters": [
+          {
+            "name": "fecha_inicio",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha inicio del rango (YYYY-MM-DD)",
+            "example": "2026-03-01"
+          },
+          {
+            "name": "fecha_fin",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha fin del rango (YYYY-MM-DD)",
+            "example": "2026-03-31"
+          },
+          {
+            "name": "cultivo",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Nombre del cultivo (Palta Hass, Maíz...)",
+            "example": "Palta Hass"
+          },
+          {
+            "name": "top",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "Límite de registros a retornar (1-100)",
+            "example": 10
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ranking de responsables"
+          },
+          "422": {
+            "description": "Parámetros de consulta inválidos",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Datos de entrada inválidos"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/cosechas/rendimiento-parcela": {
+      "get": {
+        "tags": [
+          "Ana Félix - Cosechas"
+        ],
+        "summary": "[A6] Rendimiento kg/ha por parcela (Tabla Híbrida SQL + Mongo)",
+        "description": "Cruza kilos cosechados de SQL Server con hectáreas de MongoDB para calcular kg/ha.",
+        "parameters": [
+          {
+            "name": "fecha_inicio",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha inicio del rango (YYYY-MM-DD)",
+            "example": "2026-03-01"
+          },
+          {
+            "name": "fecha_fin",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha fin del rango (YYYY-MM-DD)",
+            "example": "2026-03-31"
+          },
+          {
+            "name": "cultivo",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Nombre del cultivo (Palta Hass, Maíz...)",
+            "example": "Palta Hass"
+          },
+          {
+            "name": "top",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "Límite de registros a retornar (1-100)",
+            "example": 10
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rendimiento agronómico por parcela"
+          },
+          "422": {
+            "description": "Parámetros de consulta inválidos",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Datos de entrada inválidos"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/campo/actividades/resumen": {
+      "get": {
+        "tags": [
+          "Hugo Fernández - Actividades e Insumos"
+        ],
+        "summary": "[H1] Resumen de actividades de campo (Cards)",
+        "description": "Total de actividades, completadas, pendientes, tasa de cumplimiento y costo acumulado.",
+        "parameters": [
+          {
+            "name": "fecha_inicio",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha inicio del rango (YYYY-MM-DD)",
+            "example": "2026-03-01"
+          },
+          {
+            "name": "fecha_fin",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha fin del rango (YYYY-MM-DD)",
+            "example": "2026-03-31"
+          },
+          {
+            "name": "tipo_actividad",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Tipo de actividad agrícola (Fumigación, Riego, Poda...)",
+            "example": "Fumigación"
+          },
+          {
+            "name": "completado",
+            "in": "query",
+            "type": "boolean",
+            "required": false,
+            "description": "Filtrar por estado completado (true/false)",
+            "example": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resumen de labores de campo"
+          },
+          "422": {
+            "description": "Parámetros de consulta inválidos",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Datos de entrada inválidos"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/campo/actividades/por-tipo": {
+      "get": {
+        "tags": [
+          "Hugo Fernández - Actividades e Insumos"
+        ],
+        "summary": "[H2] Costo y cumplimiento por tipo de actividad (Barras)",
+        "description": "Costo total, promedio, labores realizadas y porcentaje de cumplimiento con filtros dinámicos.",
+        "parameters": [
+          {
+            "name": "fecha_inicio",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha inicio del rango (YYYY-MM-DD)",
+            "example": "2026-03-01"
+          },
+          {
+            "name": "fecha_fin",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha fin del rango (YYYY-MM-DD)",
+            "example": "2026-03-31"
+          },
+          {
+            "name": "tipo_actividad",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Tipo de actividad agrícola (Fumigación, Riego, Poda...)",
+            "example": "Fumigación"
+          },
+          {
+            "name": "completado",
+            "in": "query",
+            "type": "boolean",
+            "required": false,
+            "description": "Filtrar por estado completado (true/false)",
+            "example": true
+          },
+          {
+            "name": "top",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "Límite de registros a retornar (1-100)",
+            "example": 10
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Agregación por labor agrícola"
+          },
+          "422": {
+            "description": "Parámetros de consulta inválidos",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Datos de entrada inválidos"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/campo/insumos/resumen": {
+      "get": {
+        "tags": [
+          "Hugo Fernández - Actividades e Insumos"
+        ],
+        "summary": "[H3] Resumen de inventario de insumos (Cards)",
+        "description": "Total de insumos, unidades en stock, valorización total y alertas de stock crítico.",
+        "parameters": [
+          {
+            "name": "limite",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "Umbral de unidades de stock crítico (>=0)",
+            "example": 20
+          },
+          {
+            "name": "tipo_insumo",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Tipo o categoría de insumo (FERTILIZANTE, HERBICIDA...)",
+            "example": "FERTILIZANTE"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resumen de inventario"
+          },
+          "422": {
+            "description": "Parámetros de consulta inválidos",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Datos de entrada inválidos"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/campo/insumos/por-tipo": {
+      "get": {
+        "tags": [
+          "Hugo Fernández - Actividades e Insumos"
+        ],
+        "summary": "[H4] Distribución de insumos por tipo (Circular)",
+        "description": "Porcentaje de inversión y stock agrupado por tipo de insumo.",
+        "parameters": [
+          {
+            "name": "tipo_insumo",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Tipo o categoría de insumo (FERTILIZANTE, HERBICIDA...)",
+            "example": "FERTILIZANTE"
+          },
+          {
+            "name": "top",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "Límite de registros a retornar (1-100)",
+            "example": 10
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Distribución de insumos"
+          },
+          "422": {
+            "description": "Parámetros de consulta inválidos",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Datos de entrada inválidos"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/campo/insumos/stock-critico": {
+      "get": {
+        "tags": [
+          "Hugo Fernández - Actividades e Insumos"
+        ],
+        "summary": "[H5] Insumos con stock crítico (Tabla)",
+        "description": "Insumos que están por debajo o igual al umbral mínimo establecido.",
+        "parameters": [
+          {
+            "name": "limite",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "Umbral de unidades de stock crítico (>=0)",
+            "example": 20
+          },
+          {
+            "name": "tipo_insumo",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Tipo o categoría de insumo (FERTILIZANTE, HERBICIDA...)",
+            "example": "FERTILIZANTE"
+          },
+          {
+            "name": "top",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "Límite de registros a retornar (1-100)",
+            "example": 10
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de insumos críticos"
+          },
+          "422": {
+            "description": "Parámetros de consulta inválidos",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Datos de entrada inválidos"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/campo/insumos/consumo": {
+      "get": {
+        "tags": [
+          "Hugo Fernández - Actividades e Insumos"
+        ],
+        "summary": "[H6] Insumos más consumidos en campo (Tabla Híbrida SQL + Mongo)",
+        "description": "Cruza consumo en SQL Server con stock de MongoDB para calcular índice de rotación.",
+        "parameters": [
+          {
+            "name": "top",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "Límite de registros a retornar (1-100)",
+            "example": 10
+          },
+          {
+            "name": "tipo_actividad",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Tipo de actividad agrícola (Fumigación, Riego, Poda...)",
+            "example": "Fumigación"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consumo y rotación de insumos"
+          },
+          "422": {
+            "description": "Parámetros de consulta inválidos",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Datos de entrada inválidos"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/personal/resumen": {
+      "get": {
+        "tags": [
+          "Axel Huapaya - Personal y Mano de Obra"
+        ],
+        "summary": "[X1] Resumen de personal y mano de obra (Cards)",
+        "description": "Usuarios activos, total asignaciones, horas trabajadas y costo de mano de obra.",
+        "parameters": [
+          {
+            "name": "fecha_inicio",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha inicio del rango (YYYY-MM-DD)",
+            "example": "2026-03-01"
+          },
+          {
+            "name": "fecha_fin",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha fin del rango (YYYY-MM-DD)",
+            "example": "2026-03-31"
+          },
+          {
+            "name": "tipo_actividad",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Tipo de actividad agrícola (Fumigación, Riego, Poda...)",
+            "example": "Fumigación"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resumen laboral"
+          },
+          "422": {
+            "description": "Parámetros de consulta inválidos",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Datos de entrada inválidos"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/personal/por-rol": {
+      "get": {
+        "tags": [
+          "Axel Huapaya - Personal y Mano de Obra"
+        ],
+        "summary": "[X2] Distribución de personal por rol (Circular)",
+        "description": "Cantidad y porcentaje de usuarios clasificados por rol.",
+        "parameters": [
+          {
+            "name": "estado",
+            "in": "query",
+            "type": "boolean",
+            "required": false,
+            "description": "Filtrar usuarios activos/inactivos (true/false)",
+            "example": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Personal por rol"
+          },
+          "422": {
+            "description": "Parámetros de consulta inválidos",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Datos de entrada inválidos"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/personal/mano-obra-por-actividad": {
+      "get": {
+        "tags": [
+          "Axel Huapaya - Personal y Mano de Obra"
+        ],
+        "summary": "[X3] Costo de mano de obra por actividad (Barras)",
+        "description": "Asignaciones, horas trabajadas y costo acumulado por tipo de actividad.",
+        "parameters": [
+          {
+            "name": "fecha_inicio",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha inicio del rango (YYYY-MM-DD)",
+            "example": "2026-03-01"
+          },
+          {
+            "name": "fecha_fin",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha fin del rango (YYYY-MM-DD)",
+            "example": "2026-03-31"
+          },
+          {
+            "name": "top",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "Límite de registros a retornar (1-100)",
+            "example": 10
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Mano de obra por actividad"
+          },
+          "422": {
+            "description": "Parámetros de consulta inválidos",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Datos de entrada inválidos"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/personal/ranking-trabajadores": {
+      "get": {
+        "tags": [
+          "Axel Huapaya - Personal y Mano de Obra"
+        ],
+        "summary": "[X4] Ranking de trabajadores por costo (Tabla Híbrida SQL + Mongo)",
+        "description": "Cruza asignaciones en SQL Server con nombres y roles en MongoDB.",
+        "parameters": [
+          {
+            "name": "top",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "Límite de registros a retornar (1-100)",
+            "example": 10
+          },
+          {
+            "name": "fecha_inicio",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha inicio del rango (YYYY-MM-DD)",
+            "example": "2026-03-01"
+          },
+          {
+            "name": "fecha_fin",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha fin del rango (YYYY-MM-DD)",
+            "example": "2026-03-31"
+          },
+          {
+            "name": "tipo_actividad",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Tipo de actividad agrícola (Fumigación, Riego, Poda...)",
+            "example": "Fumigación"
+          },
+          {
+            "name": "rol",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Rol del trabajador (ADMIN, OPERARIO...)",
+            "example": "OPERARIO"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ranking de trabajadores"
+          },
+          "422": {
+            "description": "Parámetros de consulta inválidos",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Datos de entrada inválidos"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/personal/mensual": {
+      "get": {
+        "tags": [
+          "Axel Huapaya - Personal y Mano de Obra"
+        ],
+        "summary": "[X5] Evolución mensual de horas y costo laboral (Línea / Barras)",
+        "description": "Serie temporal mensual o agrupada por labor con costo promedio por hora.",
+        "parameters": [
+          {
+            "name": "fecha_inicio",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha inicio del rango (YYYY-MM-DD)",
+            "example": "2026-03-01"
+          },
+          {
+            "name": "fecha_fin",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Fecha fin del rango (YYYY-MM-DD)",
+            "example": "2026-03-31"
+          },
+          {
+            "name": "tipo_actividad",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Tipo de actividad agrícola (Fumigación, Riego, Poda...)",
+            "example": "Fumigación"
+          },
+          {
+            "name": "agrupar_por",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Criterio de agrupación",
+            "example": "mes",
+            "enum": [
+              "mes",
+              "actividad"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Evolución mensual laboral"
+          },
+          "422": {
+            "description": "Parámetros de consulta inválidos",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Datos de entrada inválidos"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/personal/parcelas-por-suelo": {
+      "get": {
+        "tags": [
+          "Axel Huapaya - Personal y Mano de Obra"
+        ],
+        "summary": "[X6] Hectáreas y producción estimada por tipo de suelo (Barras)",
+        "description": "Distribución de parcelas de MongoDB según su tipo edáfico.",
+        "parameters": [
+          {
+            "name": "en_uso",
+            "in": "query",
+            "type": "boolean",
+            "required": false,
+            "description": "Filtrar parcelas en uso (true/false)",
+            "example": true
+          },
+          {
+            "name": "top",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "Límite de registros a retornar (1-100)",
+            "example": 10
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Distribución por tipo de suelo"
+          },
+          "422": {
+            "description": "Parámetros de consulta inválidos",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Datos de entrada inválidos"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analytics/presupuesto/insumos-categoria": {
+      "get": {
+        "tags": [
+          "Servicios Analíticos de Presupuesto"
+        ],
+        "summary": "Presupuesto de Insumos por Categoría (Hugo Fernández)",
+        "description": "Pipeline de agregación MongoDB ( + ) para valorizar almacén.",
+        "responses": {
+          "200": {
+            "description": "Resumen de gastos por categoría de insumo"
+          }
+        }
+      }
+    },
+    "/analytics/presupuesto/parcelas-cultivo": {
+      "get": {
+        "tags": [
+          "Servicios Analíticos de Presupuesto"
+        ],
+        "summary": "Hectáreas y Presupuesto por Cultivo (Axel Huapaya)",
+        "description": "Pipeline de agregación MongoDB () de hectáreas por cultivo.",
+        "responses": {
+          "200": {
+            "description": "Distribución de hectáreas por cultivo"
+          }
+        }
+      }
+    },
+    "/analytics/presupuesto/stock-critico": {
+      "get": {
+        "tags": [
+          "Servicios Analíticos de Presupuesto"
+        ],
+        "summary": "Presupuesto de Reposición de Insumos Críticos (Ana Félix)",
+        "description": "Pipeline de agregación MongoDB ( +  + ) para calcular costo de compras.",
+        "responses": {
+          "200": {
+            "description": "Cálculo de reposición de insumos"
+          }
+        }
+      }
+    }
+  }
+}

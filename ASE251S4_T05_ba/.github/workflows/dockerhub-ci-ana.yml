@@ -1,0 +1,73 @@
+name: Docker Hub - Ana (Backend Analitico)
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+  pull_request:
+    branches:
+      - develop
+      - main
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Run Automated Test Suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+
+      - name: Execute Pytest Suite and Record Integration Log
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p test-results
+          pytest -v --junitxml=test-results/pytest-junit.xml | tee test-results/pytest-output.log
+
+      - name: Archive Test Execution Evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-evidence-ana-${{ github.event_name }}-${{ github.sha }}
+          path: test-results/
+          retention-days: 30
+
+  dockerhub:
+    name: Build & Push Backend Analitico - Ana
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        if: ${{ github.event_name != 'pull_request' && (secrets.DOCKERHUB_USERNAME_ANA || secrets.DOCKERHUB_USERNAME) != '' && (secrets.DOCKERHUB_TOKEN_ANA || secrets.DOCKERHUB_TOKEN) != '' }}
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME_ANA || secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN_ANA || secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and Push Docker Image to Docker Hub
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: ${{ github.event_name != 'pull_request' && (secrets.DOCKERHUB_USERNAME_ANA || secrets.DOCKERHUB_USERNAME) != '' && (secrets.DOCKERHUB_TOKEN_ANA || secrets.DOCKERHUB_TOKEN) != '' }}
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME_ANA || secrets.DOCKERHUB_USERNAME || 'local' }}/agropacayales-backend-analitico:latest
+            ${{ secrets.DOCKERHUB_USERNAME_ANA || secrets.DOCKERHUB_USERNAME || 'local' }}/agropacayales-backend-analitico:1.0
+            ${{ secrets.DOCKERHUB_USERNAME_ANA || secrets.DOCKERHUB_USERNAME || 'local' }}/agropacayales-backend-analitico:${{ github.sha }}

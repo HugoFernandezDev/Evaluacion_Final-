@@ -1,0 +1,16 @@
+﻿nombre,apellido,correo,password,rol,fechaNacimiento,fechaContratacion
+Renato,Alvarado,renato.alvarado.csv01@agropacayales.com,AgroPass2026!,ADMIN,1987-03-14,2021-04-01
+Gabriela,Castañeda,gabriela.castaneda.csv02@agropacayales.com,AgroPass2026!,SUPERVISOR,1990-07-22,2022-01-10
+Sebastián,Morales,sebastian.morales.csv03@agropacayales.com,AgroPass2026!,SUPERVISOR,1989-11-05,2022-03-15
+Fernanda,Palacios,fernanda.palacios.csv04@agropacayales.com,AgroPass2026!,AGRONOMO,1992-02-18,2022-08-01
+Cristian,Valverde,cristian.valverde.csv05@agropacayales.com,AgroPass2026!,AGRONOMO,1991-09-30,2023-01-20
+Mariana,Delgado,mariana.delgado.csv06@agropacayales.com,AgroPass2026!,AGRONOMO,1994-05-12,2023-05-02
+Eduardo,Chávez,eduardo.chavez.csv07@agropacayales.com,AgroPass2026!,TECNICO,1993-12-08,2023-07-15
+Paola,Espinoza,paola.espinoza.csv08@agropacayales.com,AgroPass2026!,TECNICO,1995-04-25,2023-09-01
+Andrés,Gutiérrez,andres.gutierrez.csv09@agropacayales.com,AgroPass2026!,TECNICO,1994-10-17,2024-01-08
+Luciana,Campos,luciana.campos.csv10@agropacayales.com,AgroPass2026!,OPERARIO,1997-01-29,2024-02-12
+Rodrigo,Pacheco,rodrigo.pacheco.csv11@agropacayales.com,AgroPass2026!,OPERARIO,1996-06-11,2024-03-18
+Natalia,Vega,natalia.vega.csv12@agropacayales.com,AgroPass2026!,OPERARIO,1998-08-04,2024-05-06
+Mauricio,Sánchez,mauricio.sanchez.csv13@agropacayales.com,AgroPass2026!,OPERARIO,1995-11-23,2024-06-10
+Kiara,León,kiara.leon.csv14@agropacayales.com,AgroPass2026!,OPERARIO,1999-03-07,2024-08-01
+Brayan,Herrera,brayan.herrera.csv15@agropacayales.com,AgroPass2026!,OPERARIO,1997-09-19,2025-01-15

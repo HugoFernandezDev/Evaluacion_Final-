@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard AgroPacayales</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --navy: #1B5E20; --navy-2: #2E7D32; --bg: #FAF7F2; --card: #ffffff; --text: #2A2A26;
+    --muted: #7A7468; --line: #ECE4D8; --brown: #B08D6A; --brown-soft: #F3EADF;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+  aside { width: 220px; background: var(--navy); color: #fff; padding: 20px 12px; flex-shrink: 0; }
+  aside h1 { font-size: 18px; margin: 0 8px 24px; }
+  aside button { display: block; width: 100%; text-align: left; background: none; border: 0; color: #E7F2E5; padding: 10px 12px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+  aside button.active, aside button:hover { background: var(--navy-2); color: #fff; box-shadow: inset 3px 0 0 #D9C2A5; }
+  aside small { display: block; color: #D9C2A5; font-size: 11px; }
+  main { flex: 1; padding: 24px; min-width: 0; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 12px; flex-wrap: wrap; }
+  header h2 { margin: 0; color: var(--navy); }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .badge { background: var(--brown-soft); border: 1px solid #D9C2A5; color: #6D4C2F; padding: 6px 12px; border-radius: 8px; font-size: 12px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: 0 4px 14px rgba(91,70,50,.07); border-top: 4px solid var(--navy-2); }
+  .card:nth-child(even) { border-top-color: var(--brown); }
+  .card .lbl { font-size: 12px; color: var(--muted); }
+  .card .val { font-size: 24px; font-weight: 700; color: var(--navy); margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 4px 14px rgba(91,70,50,.07); padding: 16px; min-width: 0; }
+  .panel h3 { margin: 0 0 12px; font-size: 15px; color: var(--navy); }
+  .chart { position: relative; height: 260px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; background: #E7F2E5; color: var(--navy); padding: 8px; }
+  td { padding: 8px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .scroll { overflow-x: auto; }
+  .err { color: #b42318; font-size: 13px; }
+  @media (max-width: 860px) {
+    body { flex-direction: column; }
+    aside { width: 100%; display: flex; flex-wrap: wrap; gap: 4px; padding: 12px 16px; }
+    aside h1 { width: 100%; margin: 0 0 8px; }
+    aside button { width: auto; }
+    main { padding: 16px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <h1>🌱 AgroPacayales</h1>
+  <button data-view="general" class="active">Dashboard General</button>
+  <button data-view="harvests">Cosechas<small>Ana Félix</small></button>
+  <button data-view="field">Actividades e Insumos<small>Hugo Fernández</small></button>
+  <button data-view="workforce">Personal y Mano de Obra<small>Axel Huapaya</small></button>
+</aside>
+<main>
+  <header>
+    <div><h2 id="view-title">Dashboard General</h2><p id="view-subtitle">Indicadores más relevantes de todas las secciones</p></div>
+    <span class="badge">● Consumo desde API REST (Flask + Pandas)</span>
+  </header>
+  <section class="cards" id="cards"></section>
+  <section class="grid">
+    <div class="panel"><h3 id="bar-title"></h3><div class="chart"><canvas id="bar-chart"></canvas></div></div>
+    <div class="panel"><h3 id="pie-title"></h3><div class="chart"><canvas id="pie-chart"></canvas></div></div>
+  </section>
+  <section class="panel"><h3 id="table-title"></h3><div class="scroll"><table id="data-table"></table></div></section>
+</main>
+<script>
+const API = '/api/v1/analytics';
+const COLORS = ['#2E7D32', '#B08D6A', '#66BB6A', '#D9C2A5', '#1B5E20', '#8D6E63', '#A5D6A7'];
+const formatSoles = value => 'S/ ' + Number(value || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const formatNumber = value => Number(value || 0).toLocaleString('es-PE', { maximumFractionDigits: 2 });
+const formatPercent = value => formatNumber(value) + ' %';
+// Same default threshold the API uses for critical stock (DEFAULT_CRITICAL_STOCK_LIMIT).
+const CRITICAL_STOCK_LIMIT = 20;
+
+const VIEWS = {
+  general: {
+    title: 'Dashboard General', subtitle: 'Indicadores más relevantes de todas las secciones', url: '/dashboard/general',
+    cards: data => [['Kilos cosechados', formatNumber(data.cards.kilos_cosechados)], ['Eficiencia de cosecha', formatPercent(data.cards.eficiencia_cosecha_pct)],
+                 ['Valor de inventario', formatSoles(data.cards.valor_inventario)], ['Cumplimiento de actividades', formatPercent(data.cards.tasa_cumplimiento_actividades_pct)],
+                 ['Costo mano de obra', formatSoles(data.cards.costo_total_mano_obra)], ['Usuarios activos', formatNumber(data.cards.usuarios_activos)]],
+    bar: data => ['Producción por cultivo (kg)', data.grafico_barras.map(item => item.cultivo), data.grafico_barras.map(item => item.kilos_totales)],
+    pie: data => ['Distribución de costos operativos', data.grafico_circular.map(item => item.categoria), data.grafico_circular.map(item => item.monto)],
+    table: data => ['Top 5 insumos más consumidos', ['Insumo', 'Tipo', 'Cantidad', 'Gasto', 'Rotación'],
+                 data.tabla.map(item => [item.nombre, item.tipo_insumo, formatNumber(item.cantidad_consumida), formatSoles(item.gasto_total), formatPercent(item.indice_rotacion_pct)])],
+  },
+  harvests: {
+    title: 'Cosechas y Rendimiento', subtitle: 'Sección de Ana Félix — SQL Server (harvest) + MongoDB (parcelas)', url: '/cosechas/seccion',
+    cards: data => [['Total cosechas', formatNumber(data.cards.total_cosechas)], ['Kilos óptimos', formatNumber(data.cards.kilos_optimos)],
+                 ['Kilos merma', formatNumber(data.cards.kilos_merma)], ['Eficiencia', formatPercent(data.cards.eficiencia_cosecha_pct)]],
+    bar: data => ['Kilos por cultivo', data.grafico_barras.map(item => item.cultivo), data.grafico_barras.map(item => item.kilos_totales)],
+    pie: data => ['Calidad: óptimo vs merma', data.grafico_circular.map(item => item.categoria), data.grafico_circular.map(item => item.kilos)],
+    table: data => ['Desempeño por responsable', ['Responsable', 'Cosechas', 'Kilos totales', 'Merma %'],
+                 data.tabla.map(item => [item.responsable, formatNumber(item.total_cosechas), formatNumber(item.kilos_totales), formatPercent(item.tasa_merma_pct)])],
+  },
+  field: {
+    title: 'Actividades de Campo e Insumos', subtitle: 'Sección de Hugo Fernández — SQL Server (actividades) + MongoDB (insumos)', url: '/campo/seccion',
+    cards: data => [['Actividades', formatNumber(data.cards.total_actividades)], ['Cumplimiento', formatPercent(data.cards.tasa_cumplimiento_pct)],
+                 ['Costo de actividades', formatSoles(data.cards.costo_total_acumulado)], ['Insumos activos', formatNumber(data.cards.total_insumos)],
+                 ['Valor de inventario', formatSoles(data.cards.valor_total_inventario)], ['Stock crítico', formatNumber(data.cards.insumos_stock_critico)]],
+    bar: data => ['Costo por tipo de actividad', data.grafico_barras.map(item => item.tipo_actividad), data.grafico_barras.map(item => item.costo_acumulado)],
+    pie: data => ['Valor de inventario por tipo', data.grafico_circular.map(item => item.tipo_insumo), data.grafico_circular.map(item => item.valor_acumulado)],
+    table: data => [`Insumos con stock crítico (≤ ${CRITICAL_STOCK_LIMIT})`, ['Insumo', 'Tipo', 'Stock', 'Unidad', 'Proveedor'],
+                 data.tabla.map(item => [item.nombre, item.tipo_insumo, formatNumber(item.stock), item.unidad_medida, item.proveedor])],
+  },
+  workforce: {
+    title: 'Personal y Mano de Obra', subtitle: 'Sección de Axel Huapaya — SQL Server (asignaciones) + MongoDB (usuarios)', url: '/personal/seccion',
+    cards: data => [['Usuarios activos', formatNumber(data.cards.usuarios_activos)], ['Asignaciones', formatNumber(data.cards.total_asignaciones)],
+                 ['Horas trabajadas', formatNumber(data.cards.horas_trabajadas_totales)], ['Costo mano de obra', formatSoles(data.cards.costo_total_mano_obra)],
+                 ['Costo promedio / hora', formatSoles(data.cards.costo_promedio_hora)]],
+    bar: data => ['Costo de mano de obra por actividad', data.grafico_barras.map(item => item.tipo_actividad), data.grafico_barras.map(item => item.costo)],
+    pie: data => ['Personal activo por rol', data.grafico_circular.map(item => item.rol), data.grafico_circular.map(item => item.total)],
+    table: data => ['Ranking de trabajadores', ['Trabajador', 'Rol', 'Asignaciones', 'Costo'],
+                 data.tabla.map(item => [item.trabajador, item.rol, formatNumber(item.asignaciones), formatSoles(item.costo_mano_obra)])],
+  },
+};
+
+let charts = [];
+function createChart(canvasId, chartType, labels, values) {
+  return new Chart(document.getElementById(canvasId), {
+    type: chartType,
+    data: { labels, datasets: [{ data: values, backgroundColor: chartType === 'bar' ? COLORS[0] : COLORS, borderRadius: chartType === 'bar' ? 6 : 0, borderWidth: chartType === 'bar' ? 0 : 2, borderColor: '#fff' }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: chartType !== 'bar', position: 'bottom' } },
+               cutout: chartType === 'doughnut' ? '55%' : undefined, scales: chartType === 'bar' ? { y: { beginAtZero: true } } : undefined },
+  });
+}
+
+async function loadView(viewKey) {
+  const view = VIEWS[viewKey];
+  document.getElementById('view-title').textContent = view.title;
+  document.getElementById('view-subtitle').textContent = view.subtitle;
+  charts.forEach(chart => chart.destroy()); charts = [];
+  try {
+    const response = await fetch(API + view.url);
+    const data = (await response.json()).data;
+    document.getElementById('cards').innerHTML = view.cards(data)
+      .map(([label, value]) => `<div class="card"><div class="lbl">${label}</div><div class="val">${value}</div></div>`).join('');
+    const [barTitle, barLabels, barValues] = view.bar(data); document.getElementById('bar-title').textContent = barTitle;
+    const [pieTitle, pieLabels, pieValues] = view.pie(data); document.getElementById('pie-title').textContent = pieTitle;
+    charts.push(createChart('bar-chart', 'bar', barLabels, barValues), createChart('pie-chart', 'doughnut', pieLabels, pieValues));
+    const [tableTitle, columns, rows] = view.table(data); document.getElementById('table-title').textContent = tableTitle;
+    document.getElementById('data-table').innerHTML = `<tr>${columns.map(column => `<th>${column}</th>`).join('')}</tr>` +
+      (rows.length ? rows.map(row => `<tr>${row.map(cell => `<td>${cell ?? ''}</td>`).join('')}</tr>`).join('')
+                    : `<tr><td colspan="${columns.length}">Sin datos registrados</td></tr>`);
+  } catch (error) {
+    document.getElementById('cards').innerHTML = `<p class="err">No se pudo consultar la API: ${error.message}</p>`;
+  }
+}
+
+document.querySelectorAll('aside button').forEach(button => button.addEventListener('click', () => {
+  document.querySelectorAll('aside button').forEach(other => other.classList.remove('active'));
+  button.classList.add('active'); loadView(button.dataset.view);
+}));
+loadView('general');
+</script>
+</body>
+</html>

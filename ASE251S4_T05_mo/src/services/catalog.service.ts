@@ -1,0 +1,58 @@
+import type { CatalogSource, SelectOption } from '../types';
+import { ApiClientService } from './api-client.service';
+import { WireMapperService } from './wire-mapper.service';
+
+export class CatalogService {
+  static async loadCatalog(source: CatalogSource, signal?: AbortSignal): Promise<SelectOption[]> {
+    switch (source) {
+      case 'crops': {
+        const crops = await ApiClientService.request(
+          '/cultivos',
+          WireMapperService.decodeCropCatalog,
+          { signal },
+        );
+        return crops.map((crop) => ({
+          value: String(crop.cropId),
+          label: crop.name,
+          detail: crop.cropType,
+        }));
+      }
+      case 'supplies': {
+        const supplies = await ApiClientService.request(
+          '/insumos/estado/true',
+          WireMapperService.decodeSupplyCatalog,
+          { signal },
+        );
+        return supplies.map((supply) => ({
+          value: supply.id,
+          label: supply.name,
+          detail: `S/ ${supply.price.toFixed(2)} · stock ${supply.stock} ${supply.unitOfMeasure}`.trim(),
+        }));
+      }
+      case 'users': {
+        const users = await ApiClientService.request(
+          '/usuarios/estado/true',
+          WireMapperService.decodeUserCatalog,
+          { signal },
+        );
+        return users.map((user) => ({
+          value: user.id,
+          label: `${user.firstName} ${user.lastName}`.trim(),
+          detail: user.role,
+        }));
+      }
+      case 'activities': {
+        const activities = await ApiClientService.request(
+          '/actividades-cultivos/estado/true',
+          WireMapperService.decodeActivityCatalog,
+          { signal },
+        );
+        return activities.map((activity) => ({
+          value: String(activity.activityId),
+          label: `#${activity.activityId} ${activity.activityType}`,
+          detail: activity.cropName,
+        }));
+      }
+    }
+  }
+}

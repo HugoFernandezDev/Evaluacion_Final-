@@ -1,0 +1,52 @@
+Expo SDK 57 Compatibility Verification Report
+=============================================
+Package: vg-ms-agropacayales-mobile
+Date: 2026-11-23
+Runtime: Node.js v22.22.0 / npm
+Command executed: npx expo install --check
+
+Raw command output:
+-------------------
+env: load .env
+env: export EXPO_PUBLIC_ANALYTICS_URL EXPO_PUBLIC_API_URL
+Dependencies are up to date
+Exit code: 0
+
+Verified dependency matrix (package.json vs package-lock.json vs Expo SDK 57):
+------------------------------------------------------------------------------
+- expo                          | declared: ~57.0.26 | resolved: 57.0.34 | status: OK (satisfies >=57.0.26 <57.1.0)
+- react                         | declared: 19.2.3   | resolved: 19.2.3  | status: OK
+- react-dom                     | declared: 19.2.3   | resolved: 19.2.3  | status: OK
+- react-native                  | declared: 0.86.3   | resolved: 0.86.3  | status: OK
+- react-native-web              | declared: ^0.21.2  | resolved: 0.21.4  | status: OK (satisfies >=0.21.2 <0.22.0)
+- expo-router                   | declared: ~57.0.24 | resolved: 57.0.32 | status: OK (satisfies >=57.0.24 <57.1.0)
+- expo-linking                  | declared: ~57.0.11 | resolved: 57.0.14 | status: OK (satisfies >=57.0.11 <57.1.0)
+- react-native-screens          | declared: ~4.26.0  | resolved: 4.26.2  | status: OK
+- react-native-safe-area-context| declared: ~57/5.7  | resolved: 5.7.0   | status: OK (declared ~5.7.0)
+- react-native-gesture-handler  | declared: ~2.32.0  | resolved: 2.32.0  | status: OK
+- react-native-reanimated       | declared: 4.5.1    | resolved: 4.5.1   | status: OK
+- react-native-worklets         | declared: 0.10.1   | resolved: 0.10.1  | status: OK
+- expo-constants                | declared: ~57.0.20 | resolved: 57.0.25 | status: OK (satisfies >=57.0.20 <57.1.0; required patch by expo install --check)
+- expo-status-bar               | declared: ~57.0.1  | resolved: 57.0.1  | status: OK
+- @expo/vector-icons            | declared: ^15.1.1  | resolved: 15.1.1  | status: OK
+- expo-secure-store             | declared: ~57.0.4  | resolved: 57.0.4  | status: OK
+- expo-document-picker          | declared: ~57.0.3  | resolved: 57.0.3  | status: OK
+- react-native-svg              | declared: 15.15.4  | resolved: 15.15.4 | status: OK
+- @types/react                  | declared: ~19.2.2  | resolved: 19.2.18 | status: OK
+- eslint                        | declared: ^9.39.1  | resolved: 9.39.5  | status: OK
+- eslint-config-expo            | declared: ~57.0.2  | resolved: 57.0.2  | status: OK
+- typescript                    | declared: ~6.0.3   | resolved: 6.0.3   | status: OK
+
+Addendum 2026-11-30 - Expo SDK 57 device modules added as direct dependencies
+------------------------------------------------------------------------------
+Note: `npx expo install --check` was not re-run for this addendum (the Expo API was not reachable
+from the environment). Versions below come from node_modules/expo/bundledNativeModules.json and were
+checked against package-lock.json (resolved version satisfies the SDK range). Re-run
+`npx expo install --check` on a machine with network access to refresh the raw command output above.
+
+- expo-font                     | declared: ~57.0.4  | resolved: 57.0.4  | SDK 57 range: ~57.0.4
+- expo-haptics                  | declared: ~57.0.3  | resolved: 57.0.3  | SDK 57 range: ~57.0.3
+- expo-image-picker             | declared: ~57.0.22 | resolved: 57.0.22 | SDK 57 range: ~57.0.22
+- expo-notifications            | declared: ~57.0.26 | resolved: 57.0.26 | SDK 57 range: ~57.0.26
+- expo-splash-screen            | declared: ~57.0.12 | resolved: 57.0.12 | SDK 57 range: ~57.0.12 (used in src/app/_layout.tsx)
+- @react-native-async-storage/async-storage | declared: 2.2.0 | resolved: 2.2.0 | SDK 57 range: 2.2.0

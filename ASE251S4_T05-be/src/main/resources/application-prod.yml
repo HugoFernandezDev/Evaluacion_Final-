@@ -1,0 +1,26 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  config:
+    activate:
+      on-profile: prod
+  r2dbc:
+    url: ${R2DBC_URL:r2dbc:sqlserver://${SQL_HOST:sqlserver}:${SQL_PORT:1433}/${SQL_DATABASE:agropacayales_db}?sendStringParametersAsUnicode=false}
+    username: ${SQL_USERNAME:sa}
+    password: ${SQL_PASSWORD:AgroPacayales2026!}
+    pool:
+      enabled: true
+      initial-size: ${R2DBC_POOL_SIZE:2}
+      max-size: ${R2DBC_POOL_SIZE:5}
+      max-acquire-time: 30s
+  data:
+    mongodb:
+      uri: ${MONGO_URI}
+      database: ${MONGO_DATABASE:agropacayales_db}
+      auto-index-creation: false
+
+logging:
+  level:
+    root: WARN
+    pe.edu.vallegrande.agropacayales: INFO

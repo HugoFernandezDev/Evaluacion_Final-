@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agropacayales-backend-deployment
+  labels:
+    app: agropacayales-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: agropacayales-backend
+  template:
+    metadata:
+      labels:
+        app: agropacayales-backend
+    spec:
+      containers:
+      - name: agropacayales-backend-container
+        image: agropacayales/backend:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8081
+          name: http
+        envFrom:
+        - configMapRef:
+            name: agropacayales-configmap
+        - secretRef:
+            name: agropacayales-secret
+        resources:
+          limits:
+            cpu: "1000m"
+            memory: "1024Mi"
+          requests:
+            cpu: "250m"
+            memory: "512Mi"

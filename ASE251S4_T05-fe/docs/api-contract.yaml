@@ -1,0 +1,480 @@
+openapi: 3.0.3
+info:
+  title: AgroPacayales - Contrato consumido por el frontend
+  version: 1.0.0
+  description: >
+    Rutas, verbos y campos que el frontend React envía y espera de los backends.
+    Backend 1 (Spring WebFlux) se publica bajo /api y Backend 2 (Flask + Pandas)
+    bajo /api/v1/analytics. Las claves JSON están en español porque son el contrato
+    de los backends; los servicios del frontend las traducen a sus tipos en inglés.
+    La prueba src/__tests__/apiContract.test.ts verifica que cada llamada de los
+    servicios exista en este documento.
+servers:
+  - url: /api
+    description: Backend 1 transaccional (Spring WebFlux)
+  - url: /api/v1/analytics
+    description: Backend 2 analítico (Flask + Pandas)
+
+paths:
+  /auth/login:
+    post:
+      summary: Inicia sesión y devuelve el token JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200': { description: Usuario autenticado y token Bearer }
+        '401': { description: Credenciales inválidas o usuario inactivo }
+
+  /insumos:
+    get:
+      summary: Lista los insumos
+      responses: { '200': { description: Lista de insumos } }
+    post:
+      summary: Registra un insumo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SupplyRequest' }
+      responses:
+        '201': { description: Insumo creado }
+        '400': { description: Datos inválidos o nombre duplicado }
+  /insumos/estado/{estado}:
+    get:
+      summary: Lista insumos activos o inactivos
+      parameters: [{ $ref: '#/components/parameters/Estado' }]
+      responses: { '200': { description: Lista filtrada } }
+  /insumos/{id}:
+    put:
+      summary: Actualiza un insumo
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SupplyRequest' }
+      responses: { '200': { description: Insumo actualizado }, '404': { description: No encontrado } }
+  /insumos/{id}/eliminar:
+    patch:
+      summary: Desactiva un insumo (baja lógica)
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Insumo desactivado } }
+  /insumos/{id}/restaurar:
+    patch:
+      summary: Reactiva un insumo
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Insumo restaurado } }
+  /insumos/exportar/excel:
+    get:
+      summary: Descarga todos los insumos en Excel
+      responses: { '200': { description: Archivo .xlsx } }
+  /insumos/exportar/pdf:
+    get:
+      summary: Descarga todos los insumos en PDF
+      responses: { '200': { description: Archivo .pdf } }
+
+  /parcelas:
+    get:
+      summary: Lista las parcelas
+      responses: { '200': { description: Lista de parcelas } }
+    post:
+      summary: Registra una parcela
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlotRequest' }
+      responses: { '201': { description: Parcela creada } }
+  /parcelas/estado/{estado}:
+    get:
+      summary: Lista parcelas activas o inactivas
+      parameters: [{ $ref: '#/components/parameters/Estado' }]
+      responses: { '200': { description: Lista filtrada } }
+  /parcelas/{id}:
+    put:
+      summary: Actualiza una parcela
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlotRequest' }
+      responses: { '200': { description: Parcela actualizada } }
+  /parcelas/{id}/eliminar:
+    patch:
+      summary: Desactiva una parcela
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Parcela desactivada } }
+  /parcelas/{id}/restaurar:
+    patch:
+      summary: Reactiva una parcela
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Parcela restaurada } }
+  /parcelas/exportar/excel:
+    get:
+      summary: Descarga todas las parcelas en Excel
+      responses: { '200': { description: Archivo .xlsx } }
+  /parcelas/exportar/pdf:
+    get:
+      summary: Descarga todas las parcelas en PDF
+      responses: { '200': { description: Archivo .pdf } }
+
+  /usuarios:
+    get:
+      summary: Lista los usuarios
+      responses: { '200': { description: Lista de usuarios } }
+    post:
+      summary: Registra un usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserRequest' }
+      responses: { '201': { description: Usuario creado } }
+  /usuarios/estado/{estado}:
+    get:
+      summary: Lista usuarios activos o inactivos
+      parameters: [{ $ref: '#/components/parameters/Estado' }]
+      responses: { '200': { description: Lista filtrada } }
+  /usuarios/{id}:
+    put:
+      summary: Actualiza un usuario (password opcional)
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserRequest' }
+      responses: { '200': { description: Usuario actualizado } }
+  /usuarios/{id}/eliminar:
+    patch:
+      summary: Desactiva un usuario
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Usuario desactivado } }
+  /usuarios/{id}/restaurar:
+    patch:
+      summary: Reactiva un usuario
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Usuario restaurado } }
+  /usuarios/exportar/excel:
+    get:
+      summary: Descarga todos los usuarios en Excel
+      responses: { '200': { description: Archivo .xlsx } }
+  /usuarios/exportar/pdf:
+    get:
+      summary: Descarga todos los usuarios en PDF
+      responses: { '200': { description: Archivo .pdf } }
+
+  /cultivos:
+    get:
+      summary: Lista los cultivos
+      responses: { '200': { description: Lista de cultivos } }
+    post:
+      summary: Registra un cultivo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CropRequest' }
+      responses: { '201': { description: Cultivo creado } }
+  /cultivos/estado/{estado}:
+    get:
+      summary: Lista cultivos activos o inactivos
+      parameters: [{ $ref: '#/components/parameters/Estado' }]
+      responses: { '200': { description: Lista filtrada } }
+  /cultivos/{id}:
+    put:
+      summary: Actualiza un cultivo
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CropRequest' }
+      responses: { '200': { description: Cultivo actualizado } }
+  /cultivos/{id}/eliminar:
+    patch:
+      summary: Desactiva un cultivo
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Cultivo desactivado } }
+  /cultivos/{id}/restaurar:
+    patch:
+      summary: Reactiva un cultivo
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Cultivo restaurado } }
+
+  /fichas-campo:
+    get:
+      summary: Lista las fichas de campo
+      responses: { '200': { description: Lista de fichas } }
+  /fichas-campo/{id}:
+    get:
+      summary: Obtiene una ficha por id de Mongo o código de ficha
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Ficha encontrada }, '404': { description: No encontrada } }
+
+  /harvest:
+    get:
+      summary: Lista las cosechas activas con su detalle
+      responses: { '200': { description: Lista de cosechas } }
+    post:
+      summary: Registra cabecera y detalle de cosecha en una transacción
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HarvestRequest' }
+      responses:
+        '201': { description: Cosecha registrada }
+        '400': { description: Merma mayor al 20% o detalle vacío }
+
+  /actividades:
+    get:
+      summary: Lista las labores de campo (alias de /actividades-cultivos)
+      responses: { '200': { description: Lista de actividades } }
+    post:
+      summary: Registra una labor con sus insumos consumidos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ActivityRequest' }
+      responses: { '201': { description: Actividad registrada } }
+  /actividades/{id}:
+    get:
+      summary: Obtiene una labor de campo
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Actividad encontrada } }
+  /actividades-cultivos:
+    get:
+      summary: Ruta canónica de listado de labores
+      responses: { '200': { description: Lista de actividades } }
+    post:
+      summary: Ruta canónica de registro de labores
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ActivityRequest' }
+      responses: { '201': { description: Actividad registrada } }
+  /actividades-cultivos/{id}:
+    get:
+      summary: Ruta canónica de detalle de labor
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Actividad encontrada } }
+
+  /asignaciones:
+    get:
+      summary: Lista asignaciones de personal (alias de /asignaciones-trabajadores)
+      responses: { '200': { description: Lista de asignaciones } }
+    post:
+      summary: Registra una asignación de cuadrilla
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AssignmentRequest' }
+      responses: { '201': { description: Asignación registrada } }
+  /asignaciones/{id}:
+    get:
+      summary: Obtiene una asignación
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Asignación encontrada } }
+  /asignaciones-trabajadores:
+    get:
+      summary: Ruta canónica de listado de asignaciones
+      responses: { '200': { description: Lista de asignaciones } }
+    post:
+      summary: Ruta canónica de registro de asignaciones
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AssignmentRequest' }
+      responses: { '201': { description: Asignación registrada } }
+  /asignaciones-trabajadores/{id}:
+    get:
+      summary: Ruta canónica de detalle de asignación
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Asignación encontrada } }
+
+  /dashboard/general:
+    servers: [{ url: /api/v1/analytics }]
+    get:
+      summary: Tarjetas y series del panel ejecutivo
+      responses: { '200': { description: Envoltorio success/data con indicadores } }
+  /campo/actividades/resumen:
+    servers: [{ url: /api/v1/analytics }]
+    get: { summary: Resumen de labores de campo, responses: { '200': { description: OK } } }
+  /campo/actividades/por-tipo:
+    servers: [{ url: /api/v1/analytics }]
+    get: { summary: Labores agrupadas por tipo, responses: { '200': { description: OK } } }
+  /campo/insumos/resumen:
+    servers: [{ url: /api/v1/analytics }]
+    get: { summary: Resumen del inventario de insumos, responses: { '200': { description: OK } } }
+  /campo/insumos/por-tipo:
+    servers: [{ url: /api/v1/analytics }]
+    get: { summary: Insumos agrupados por categoría, responses: { '200': { description: OK } } }
+  /campo/insumos/stock-critico:
+    servers: [{ url: /api/v1/analytics }]
+    get: { summary: Insumos con stock crítico, responses: { '200': { description: OK } } }
+  /campo/insumos/consumo:
+    servers: [{ url: /api/v1/analytics }]
+    get: { summary: Ranking de consumo de insumos, responses: { '200': { description: OK } } }
+  /cosechas/resumen:
+    servers: [{ url: /api/v1/analytics }]
+    get: { summary: Resumen de kilos y eficiencia, responses: { '200': { description: OK } } }
+  /cosechas/calidad:
+    servers: [{ url: /api/v1/analytics }]
+    get: { summary: Distribución óptimo vs merma, responses: { '200': { description: OK } } }
+  /cosechas/por-cultivo:
+    servers: [{ url: /api/v1/analytics }]
+    get: { summary: Kilos cosechados por cultivo, responses: { '200': { description: OK } } }
+  /cosechas/mensual:
+    servers: [{ url: /api/v1/analytics }]
+    get: { summary: Evolución mensual de cosechas, responses: { '200': { description: OK } } }
+  /cosechas/rendimiento-parcela:
+    servers: [{ url: /api/v1/analytics }]
+    get: { summary: Rendimiento kg/ha por parcela, responses: { '200': { description: OK } } }
+  /cosechas/por-responsable:
+    servers: [{ url: /api/v1/analytics }]
+    get: { summary: Cosechas agrupadas por responsable, responses: { '200': { description: OK } } }
+  /personal/resumen:
+    servers: [{ url: /api/v1/analytics }]
+    get: { summary: Resumen de personal y costos, responses: { '200': { description: OK } } }
+  /personal/por-rol:
+    servers: [{ url: /api/v1/analytics }]
+    get: { summary: Personal agrupado por rol, responses: { '200': { description: OK } } }
+  /personal/mano-obra-por-actividad:
+    servers: [{ url: /api/v1/analytics }]
+    get: { summary: Costo de mano de obra por actividad, responses: { '200': { description: OK } } }
+  /personal/ranking-trabajadores:
+    servers: [{ url: /api/v1/analytics }]
+    get: { summary: Ranking de trabajadores por costo, responses: { '200': { description: OK } } }
+  /personal/mensual:
+    servers: [{ url: /api/v1/analytics }]
+    get: { summary: Evolución mensual o por actividad de mano de obra, responses: { '200': { description: OK } } }
+  /personal/parcelas-por-suelo:
+    servers: [{ url: /api/v1/analytics }]
+    get: { summary: Distribución de parcelas por tipo de suelo, responses: { '200': { description: OK } } }
+
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+    Estado:
+      name: estado
+      in: path
+      required: true
+      description: Estado lógico serializado como texto en la ruta (`/estado/true` o `/estado/false`).
+      schema: { type: string, enum: ['true', 'false'] }
+  schemas:
+    LoginRequest:
+      type: object
+      required: [correo, password]
+      properties:
+        correo: { type: string, format: email }
+        password: { type: string }
+    SupplyRequest:
+      type: object
+      required: [nombre, precio, stock, unidadMedida, tipoInsumo]
+      properties:
+        nombre: { type: string, maxLength: 100 }
+        descripcion: { type: string, maxLength: 1000 }
+        precio: { type: number, exclusiveMinimum: true, minimum: 0 }
+        stock: { type: integer, minimum: 0 }
+        unidadMedida: { type: string }
+        tipoInsumo: { type: string }
+        proveedor: { type: string }
+        presentacion: { type: string }
+    PlotRequest:
+      type: object
+      required: [nombre, areaHectareas]
+      properties:
+        nombre: { type: string, maxLength: 100 }
+        ubicacion: { type: string }
+        areaHectareas: { type: number, minimum: 0.1 }
+        tipoSuelo: { type: string }
+        responsable: { type: string }
+        estadoRiego: { type: string }
+        cultivoActual: { type: string }
+        produccionEstimada: { type: string }
+        observaciones: { type: string }
+    UserRequest:
+      type: object
+      required: [nombre, apellido, correo, rol]
+      properties:
+        nombre: { type: string }
+        apellido: { type: string }
+        correo: { type: string, format: email }
+        password: { type: string, minLength: 6, description: Obligatorio al crear, opcional al editar }
+        rol: { type: string, enum: [ADMIN, SUPERVISOR, OPERARIO, TECNICO, AGRONOMO] }
+        telefono: { type: string, description: Enviado por el frontend; Backend 1 aún no lo persiste }
+        fechaNacimiento: { type: string, format: date }
+        fechaContratacion: { type: string, format: date }
+    CropRequest:
+      type: object
+      properties:
+        nombre: { type: string }
+        tipoCultivo: { type: string }
+        variedad: { type: string }
+        idParcela: { type: string }
+        fechaSiembra: { type: string, format: date }
+        frecuenciaRiegoDias: { type: integer }
+        temperaturaIdeal: { type: number }
+        requiereSombra: { type: boolean }
+        observaciones: { type: string }
+    HarvestRequest:
+      type: object
+      required: [responsable, fechaCosecha, detalles]
+      properties:
+        responsable: { type: string }
+        fechaCosecha: { type: string, format: date }
+        detalles:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [idCultivo, kilosOptimos, kilosMerma]
+            properties:
+              idCultivo: { type: integer }
+              kilosOptimos: { type: number, minimum: 0 }
+              kilosMerma: { type: number, minimum: 0 }
+    ActivityRequest:
+      type: object
+      required: [idCultivo, tipoActividad, detalles]
+      properties:
+        idCultivo: { type: integer }
+        tipoActividad: { type: string }
+        descripcion: { type: string, maxLength: 250 }
+        detalles:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [idInsumo, cantidad]
+            properties:
+              idInsumo: { type: string }
+              cantidad: { type: integer, minimum: 1 }
+    AssignmentRequest:
+      type: object
+      required: [idActividad, horasTrabajadas, detalles]
+      properties:
+        idActividad: { type: integer }
+        horasTrabajadas: { type: number, minimum: 0.1, maximum: 24 }
+        observacion: { type: string, maxLength: 250 }
+        detalles:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [idUsuario, costoManoObra]
+            properties:
+              idUsuario: { type: string }
+              costoManoObra: { type: number, minimum: 0.01 }

@@ -1,0 +1,60 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": [
+      "node",
+      "vite/client"
+    ],
+    "outDir": ".test-dist",
+    "rootDir": "src",
+    "strict": true,
+    "strictNullChecks": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "noEmit": false,
+    "jsx": "react-jsx"
+  },
+  "include": [
+    "src/__tests__/**/*.tsx",
+    "src/features/harvests/components/NewHarvestAlerts.tsx",
+    "src/__tests__/**/*.ts",
+    "src/shared/types/**/*.ts",
+    "src/shared/utils/**/*.ts",
+    "src/shared/constants/**/*.ts",
+    "src/features/crops/constants/**/*.ts",
+    "src/features/crops/utils/**/*.ts",
+    "src/features/harvests/utils/**/*.ts",
+    "src/features/supplies/types/**/*.ts",
+    "src/features/supplies/services/**/*.ts",
+    "src/features/supplies/utils/**/*.ts",
+    "src/features/plots/types/**/*.ts",
+    "src/features/plots/services/**/*.ts",
+    "src/features/plots/utils/**/*.ts",
+    "src/features/users/types/**/*.ts",
+    "src/features/users/services/**/*.ts",
+    "src/features/users/utils/**/*.ts",
+    "src/features/crops/types/**/*.ts",
+    "src/features/crops/services/**/*.ts",
+    "src/features/field-records/types/**/*.ts",
+    "src/features/field-records/services/**/*.ts",
+    "src/features/harvests/types/**/*.ts",
+    "src/features/harvests/services/**/*.ts",
+    "src/features/activities/types/**/*.ts",
+    "src/features/activities/services/**/*.ts",
+    "src/features/assignments/types/**/*.ts",
+    "src/features/assignments/services/**/*.ts",
+    "src/features/dashboard/types/**/*.ts",
+    "src/features/dashboard/utils/**/*.ts",
+    "src/features/dashboard/services/**/*.ts",
+    "src/features/auth/types/**/*.ts",
+    "src/features/auth/services/**/*.ts"
+  ]
+}

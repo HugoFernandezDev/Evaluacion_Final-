@@ -1,0 +1,86 @@
+# GUÍA DE ARRANQUE RÁPIDO (Comandos Maven)
+
+# 1. Para arrancar en modo LOCAL (usado por defecto):
+#    mvn spring-boot:run
+#
+# 2. Para arrancar en modo CLOUD (Nube / MongoDB Atlas):
+#    mvn spring-boot:run -Dspring-boot.run.profiles=cloud
+
+
+# CONFIGURACIÓN GENERAL (Común)
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: agropacayales
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:cloud}
+  # Configuración Reactiva R2DBC para SQL Server 2022 (Transacciones)
+  r2dbc:
+    url: ${R2DBC_URL:r2dbc:sqlserver://${SQL_HOST:localhost}:${SQL_PORT:1433}/${SQL_DATABASE:agropacayales_db}?sendStringParametersAsUnicode=false}
+    username: ${SQL_USERNAME:sa}
+    password: ${SQL_PASSWORD:AgroPacayales2026!}
+    pool:
+      enabled: true
+      # r2dbc-mssql 1.0.x comparte su caché de sentencias preparadas entre conexiones del pool:
+      # con más de una conexión ejecuta el handle de una consulta con los parámetros de otra
+      # ("The parameterized query ... expects the parameter ..."). Con 1 conexión es estable.
+      initial-size: ${R2DBC_POOL_SIZE:1}
+      max-size: ${R2DBC_POOL_SIZE:1}
+      max-acquire-time: 15s
+
+# Autenticación / autorización JWT
+security:
+  # true = escritura en /api/** exige token y eliminar/restaurar/importar exige rol ADMIN
+  enforce: ${SECURITY_ENFORCE:false}
+  jwt:
+    secret: ${JWT_SECRET:agropacayales-sprint8-clave-secreta-cambiar-en-produccion}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:28800}
+
+# Conectividad con el Backend 2 Analítico (dentro del clúster: http://backend-analitico-svc:5000)
+analytics:
+  url: ${ANALYTICS_URL:http://localhost:5000}
+  events:
+    enabled: ${ANALYTICS_EVENTS_ENABLED:true}
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+
+logging:
+  level:
+    root: INFO
+    pe.edu.vallegrande.agropacayales: DEBUG
+    org.springframework.data.mongodb.core.ReactiveMongoTemplate: DEBUG
+    org.springframework.data.r2dbc: DEBUG
+    io.r2dbc.mssql: INFO
+
+---
+# PERFIL: LOCAL (Tu computadora / Docker)
+spring:
+  config:
+    activate:
+      on-profile: local
+  data:
+    mongodb:
+      # Conexión por defecto a MongoDB Atlas agropacayales_db (o override con MONGO_URI_LOCAL)
+      uri: ${MONGO_URI_LOCAL:mongodb+srv://<usuario>:<password>@<cluster>.mongodb.net/agropacayales_db?retryWrites=true&w=majority}
+      database: ${MONGO_DATABASE:agropacayales_db}
+      auto-index-creation: false
+
+---
+# PERFIL: CLOUD (MongoDB Atlas - Clúster de Hugo Fernández)
+spring:
+  config:
+    activate:
+      on-profile: cloud
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb+srv://<usuario>:<password>@<cluster>.mongodb.net/agropacayales_db?retryWrites=true&w=majority}
+      database: ${MONGO_DATABASE:agropacayales_db}
+      auto-index-creation: false

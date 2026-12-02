@@ -1,0 +1,158 @@
+{
+  "info": {
+    "_postman_id": "c1f7a4d5-8912-4e63-9821-agropacayales01",
+    "name": "vg-ms-agropacayales",
+    "description": "Colección de endpoints reactivos para el microservicio AgroPacayales (Spring WebFlux)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Autenticación",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Insumos (MongoDB)",
+      "item": [
+        {
+          "name": "Listar Insumos Activos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/insumos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "insumos"]
+            }
+          }
+        },
+        {
+          "name": "Buscar Insumo por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/insumos/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "insumos", ":id"],
+              "variable": [{ "key": "id", "value": "1" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Parcelas (MongoDB)",
+      "item": [
+        {
+          "name": "Listar Parcelas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/parcelas",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "parcelas"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Usuarios (MongoDB)",
+      "item": [
+        {
+          "name": "Listar Usuarios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "usuarios"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cultivos (SQL Server R2DBC)",
+      "item": [
+        {
+          "name": "Listar Cultivos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cultivos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cultivos"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Actividades de Cultivo (SQL Server R2DBC)",
+      "item": [
+        {
+          "name": "Listar Actividades",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/actividades-cultivo",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actividades-cultivo"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cosechas / Harvest (SQL Server R2DBC)",
+      "item": [
+        {
+          "name": "Listar Cosechas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/harvest",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "harvest"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081",
+      "type": "string"
+    }
+  ]
+}

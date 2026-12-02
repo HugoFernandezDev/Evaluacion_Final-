@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agropacayales-configmap
+data:
+  SERVER_PORT: "8081"
+  SPRING_PROFILES_ACTIVE: "cloud"
+  SQL_HOST: "localhost"
+  SQL_PORT: "1433"
+  SQL_DATABASE: "agropacayales_db"
+  R2DBC_POOL_SIZE: "1"
+  SECURITY_ENFORCE: "false"
+  ANALYTICS_URL: "http://backend-analitico-svc:5000"
+  ANALYTICS_EVENTS_ENABLED: "true"
