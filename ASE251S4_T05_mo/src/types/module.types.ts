@@ -22,7 +22,7 @@ export type FieldType =
   | 'boolean'
   | 'select';
 
-export type CatalogSource = 'crops' | 'supplies' | 'users' | 'activities';
+export type CatalogSource = 'crops' | 'plots' | 'supplies' | 'users' | 'activities';
 
 export type IoniconName = ComponentProps<typeof Ionicons>['name'];
 export type MaterialIconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
@@ -53,7 +53,7 @@ export interface SummaryItem {
   value?: string;
 }
 
-export type MasterModuleKey = 'supplies' | 'plots' | 'users';
+export type MasterModuleKey = 'supplies' | 'plots' | 'crops' | 'users';
 export type TransactionModuleKey = 'harvests' | 'activities' | 'assignments';
 
 export interface MasterModuleConfig {

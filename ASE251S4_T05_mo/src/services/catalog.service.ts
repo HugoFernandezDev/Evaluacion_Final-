@@ -17,6 +17,22 @@ export class CatalogService {
           detail: crop.cropType,
         }));
       }
+      case 'plots': {
+        const plots = await ApiClientService.request(
+          '/parcelas/estado/true',
+          WireMapperService.decodePlotCatalog,
+          { signal },
+        );
+        // Parcelas disponibles primero para facilitar la regla 1:1 (1 cultivo por parcela libre)
+        const sorted = [...plots].sort((a, b) => Number(a.inUse) - Number(b.inUse));
+        return sorted.map((plot) => ({
+          value: plot.id,
+          label: `${plot.name} (${plot.id})`,
+          detail: plot.inUse
+            ? `En uso (${plot.currentCrop ?? 'Ocupada'}) · ${plot.areaHectares} ha`
+            : `Disponible · ${plot.areaHectares} ha · ${plot.soilType ?? 'Suelo'}`,
+        }));
+      }
       case 'supplies': {
         const supplies = await ApiClientService.request(
           '/insumos/estado/true',

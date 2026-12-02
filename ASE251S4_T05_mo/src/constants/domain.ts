@@ -61,6 +61,17 @@ export const PHENOLOGICAL_STAGES = [
   'POST-COSECHA',
 ] as const;
 
+export const CROP_TYPES = [
+  'Frutal Perenne',
+  'Arbusto Frutal',
+  'Hortaliza',
+  'Frutal Caducifolio',
+  'Cítrico',
+  'Frutal',
+  'Vid',
+  'Berry',
+] as const;
+
 export const CROP_CONDITIONS = ['OPTIMO', 'REGULAR', 'CRITICO'] as const;
 
 export const WEATHER_CONDITIONS = ['SOLEADO', 'NUBLADO', 'LLUVIOSO', 'VENTOSO'] as const;

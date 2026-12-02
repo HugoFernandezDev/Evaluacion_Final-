@@ -1,4 +1,5 @@
 import {
+  CROP_TYPES,
   IRRIGATION_STATUSES,
   IRRIGATION_SYSTEM_TYPES,
   MEASUREMENT_UNITS,
@@ -7,6 +8,7 @@ import {
   USER_ROLES,
 } from '../constants';
 import type {
+  CropWriteDto,
   MasterModuleConfig,
   MasterModuleKey,
   PlotWriteDto,
@@ -261,9 +263,130 @@ const usersModule: MasterModuleConfig = {
   },
 };
 
+const cropsModule: MasterModuleConfig = {
+  key: 'crops',
+  title: 'Cultivos',
+  singular: 'cultivo',
+  icon: { name: 'leaf-outline', family: 'ionicons' },
+  endpoint: '/cultivos',
+  deleteNote:
+    'Al desactivar un cultivo, su parcela asignada quedará automáticamente LIBRE (Disponible) para recibir un nuevo cultivo.',
+  fields: [
+    {
+      key: 'plotId',
+      label: 'Parcela asignada (Regla 1:1)',
+      type: 'select',
+      required: true,
+      source: 'plots',
+    },
+    {
+      key: 'name',
+      label: 'Nombre del cultivo',
+      type: 'text',
+      required: true,
+      maxLength: 100,
+      placeholder: 'Ej. Palta Hass Exportación',
+    },
+    {
+      key: 'cropType',
+      label: 'Tipo de cultivo',
+      type: 'options',
+      required: true,
+      options: CROP_TYPES,
+    },
+    {
+      key: 'irrigationFrequencyDays',
+      label: 'Frecuencia de riego (días)',
+      type: 'integer',
+      required: true,
+      min: 1,
+      max: 90,
+      placeholder: '3',
+    },
+    {
+      key: 'idealTemperature',
+      label: 'Temperatura ideal (°C)',
+      type: 'decimal',
+      required: true,
+      min: -5,
+      max: 55,
+      placeholder: '22.0',
+    },
+    {
+      key: 'plantingDate',
+      label: 'Fecha de siembra',
+      type: 'date',
+      placeholder: 'AAAA-MM-DD',
+    },
+    {
+      key: 'requiresShade',
+      label: 'Requiere malla sombra',
+      type: 'boolean',
+    },
+    {
+      key: 'notes',
+      label: 'Observaciones técnicas',
+      type: 'multiline',
+    },
+  ],
+  toFormValues: (record) => {
+    const crop = requireKind(record, 'crops');
+    return {
+      plotId: crop.plotId,
+      name: crop.name,
+      cropType: crop.cropType,
+      irrigationFrequencyDays: String(crop.irrigationFrequencyDays),
+      idealTemperature: String(crop.idealTemperature),
+      plantingDate: crop.plantingDate ?? '',
+      requiresShade: String(crop.requiresShade),
+      notes: crop.notes ?? '',
+    };
+  },
+  toWritePayload: (values): CropWriteDto => ({
+    plotId: readTrimmed(values, 'plotId'),
+    name: readTrimmed(values, 'name'),
+    cropType: readTrimmed(values, 'cropType'),
+    irrigationFrequencyDays: parseInteger(values, 'irrigationFrequencyDays'),
+    idealTemperature: parseDecimal(values, 'idealTemperature'),
+    plantingDate: readOptionalTrimmed(values, 'plantingDate'),
+    requiresShade: parseBoolean(values, 'requiresShade'),
+    notes: readOptionalTrimmed(values, 'notes'),
+  }),
+  buildSummary: (record) => {
+    const crop = requireKind(record, 'crops');
+    const plotDisplay = crop.plotName ? `${crop.plotName} (${crop.plotId})` : crop.plotId;
+    return {
+      title: crop.name,
+      subtitle: `Parcela: ${plotDisplay}`,
+      badge: crop.cropType || undefined,
+      value: `${crop.idealTemperature} °C`,
+      detail: `Riego cada ${crop.irrigationFrequencyDays} días · ${crop.plantingDate ? `Siembra ${crop.plantingDate}` : 'Ciclo activo'}`,
+    };
+  },
+  buildRows: (record) => {
+    const crop = requireKind(record, 'crops');
+    return [
+      ['Parcela asignada', crop.plotName ? `${crop.plotName} (${crop.plotId})` : crop.plotId],
+      [
+        'Estado de parcela',
+        crop.plotInUse !== undefined ? (crop.plotInUse ? 'En uso (Asignada a este cultivo)' : 'Disponible') : 'Vinculada',
+      ],
+      ['Área de parcela', crop.plotAreaHectares !== undefined ? `${crop.plotAreaHectares} ha` : null],
+      ['Tipo de suelo', crop.plotSoilType],
+      ['Tipo de cultivo', crop.cropType],
+      ['Frecuencia de riego', `Cada ${crop.irrigationFrequencyDays} días`],
+      ['Temperatura ideal', `${crop.idealTemperature} °C`],
+      ['Fecha de siembra', crop.plantingDate],
+      ['Requiere sombra', formatYesNo(crop.requiresShade)],
+      ['Observaciones', crop.notes],
+    ];
+  },
+};
+
 export const MASTER_MODULES: Record<MasterModuleKey, MasterModuleConfig> = {
   supplies: suppliesModule,
   plots: plotsModule,
+  crops: cropsModule,
   users: usersModule,
 };
 

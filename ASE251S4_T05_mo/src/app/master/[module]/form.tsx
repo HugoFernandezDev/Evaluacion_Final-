@@ -136,6 +136,24 @@ export default function MasterFormScreen() {
         options={{ title: `${isEditing ? 'Editar' : 'Registrar'} ${moduleConfig.singular}` }}
       />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {moduleConfig.key === 'crops' ? (
+          <SurfaceCard style={styles.gpsCard}>
+            <View style={styles.gpsHeader}>
+              <View style={styles.gpsIconWrap}>
+                <AppIcon name="shield-checkmark-outline" size={20} color={COLORS.primaryDark} />
+              </View>
+              <View style={styles.gpsHeaderText}>
+                <Text style={styles.gpsTitle}>Regla de Negocio: 1 Cultivo por Parcela Libre</Text>
+                <Text style={styles.gpsSubtitle}>
+                  Todo cultivo debe asignarse obligatoriamente a una parcela activa disponible. Al
+                  guardar, la parcela quedará marcada como "En uso" y no podrá recibir otro cultivo
+                  simultáneo.
+                </Text>
+              </View>
+            </View>
+          </SurfaceCard>
+        ) : null}
+
         {moduleConfig.key === 'plots' ? (
           <SurfaceCard style={styles.gpsCard}>
             <View style={styles.gpsHeader}>

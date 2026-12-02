@@ -130,59 +130,69 @@ export default function MasterListScreen() {
       <View style={styles.header}>
         <StatusTabs active={active} onChange={setActive} />
         <SearchInput value={query} onChange={setQuery} placeholder={`Buscar en ${moduleConfig.title.toLowerCase()}...`} />
-        <View style={styles.actionsRow}>
-          {canManage ? (
+        {moduleConfig.key === 'crops' ? (
+          <View style={styles.ruleBanner}>
+            <AppIcon name="shield-checkmark-outline" size={18} color={COLORS.primaryDark} />
+            <Text style={styles.ruleBannerText}>
+              Regla de negocio 1:1 — Todo cultivo pertenece a una parcela activa disponible. Al
+              crearlo, la parcela pasa a En uso; al desactivarlo, se libera automáticamente.
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.actionsRow}>
+            {canManage ? (
+              <AppButton
+                compact
+                variant="earth"
+                icon="cloud-upload-outline"
+                title="Importar"
+                onPress={handleImport}
+                loading={importing}
+                style={styles.flexBtn}
+              />
+            ) : null}
             <AppButton
               compact
-              variant="earth"
-              icon="cloud-upload-outline"
-              title="Importar"
-              onPress={handleImport}
-              loading={importing}
+              variant="outline"
+              icon="download-outline"
+              title="Excel"
+              onPress={() =>
+                Linking.openURL(
+                  ApiClientService.buildDownloadUrl(
+                    `${moduleConfig.endpoint}/exportar/excel?estado=${active ? 'activos' : 'inactivos'}`,
+                  ),
+                )
+              }
               style={styles.flexBtn}
             />
-          ) : null}
-          <AppButton
-            compact
-            variant="outline"
-            icon="download-outline"
-            title="Excel"
-            onPress={() =>
-              Linking.openURL(
-                ApiClientService.buildDownloadUrl(
-                  `${moduleConfig.endpoint}/exportar/excel?estado=${active ? 'activos' : 'inactivos'}`,
-                ),
-              )
-            }
-            style={styles.flexBtn}
-          />
-          <AppButton
-            compact
-            variant="outline"
-            icon="document-text-outline"
-            title="PDF"
-            onPress={() =>
-              Linking.openURL(
-                ApiClientService.buildDownloadUrl(
-                  `${moduleConfig.endpoint}/exportar/pdf?estado=${active ? 'activos' : 'inactivos'}`,
-                ),
-              )
-            }
-            style={styles.flexBtn}
-          />
-          {moduleConfig.key === 'supplies' ? (
             <AppButton
               compact
-              variant={qrOpen ? 'primary' : 'secondary'}
-              icon="qr-code-outline"
-              title="QR"
-              onPress={() => {
-                setQrOpen((prev) => !prev);
-                setQrError(null);
-              }}
+              variant="outline"
+              icon="document-text-outline"
+              title="PDF"
+              onPress={() =>
+                Linking.openURL(
+                  ApiClientService.buildDownloadUrl(
+                    `${moduleConfig.endpoint}/exportar/pdf?estado=${active ? 'activos' : 'inactivos'}`,
+                  ),
+                )
+              }
+              style={styles.flexBtn}
             />
-          ) : null}
-        </View>
+            {moduleConfig.key === 'supplies' ? (
+              <AppButton
+                compact
+                variant={qrOpen ? 'primary' : 'secondary'}
+                icon="qr-code-outline"
+                title="QR"
+                onPress={() => {
+                  setQrOpen((prev) => !prev);
+                  setQrError(null);
+                }}
+              />
+            ) : null}
+          </View>
+        )}
 
         {moduleConfig.key === 'supplies' && qrOpen ? (
           <SurfaceCard style={styles.qrScannerCard}>
@@ -309,6 +319,23 @@ const styles = StyleSheet.create({
   },
   actionsRow: { flexDirection: 'row', gap: 8 },
   flexBtn: { flex: 1 },
+  ruleBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: COLORS.primarySoft,
+    borderWidth: 1,
+    borderColor: COLORS.successBorder,
+    borderRadius: RADIUS.md,
+    padding: 10,
+  },
+  ruleBannerText: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 17,
+    color: COLORS.primaryDark,
+    fontWeight: '600',
+  },
   qrScannerCard: {
     padding: 12,
     gap: 8,

@@ -54,8 +54,11 @@ public class CropServiceImpl implements CropService {
 
     @Override
     public Mono<Crop> create(Crop crop) {
-        prepareNewCrop(crop);
-        return saveAndSynchronizePlot(crop);
+        return cropPlotService.validatePlotAvailable(crop.getPlotId(), null)
+                .then(Mono.defer(() -> {
+                    prepareNewCrop(crop);
+                    return saveAndSynchronizePlot(crop);
+                }));
     }
 
     private static void prepareNewCrop(Crop crop) {
@@ -95,9 +98,13 @@ public class CropServiceImpl implements CropService {
 
     private Mono<Crop> applyUpdate(Crop existingCrop, Crop cropData) {
         String previousPlotId = existingCrop.getPlotId();
-        copyPresentFields(existingCrop, cropData);
-        return cropRepository.save(existingCrop)
-                .flatMap(updatedCrop -> reassignPlot(previousPlotId, updatedCrop));
+        String targetPlotId = cropData.getPlotId() != null ? cropData.getPlotId() : previousPlotId;
+        return cropPlotService.validatePlotAvailable(targetPlotId, previousPlotId)
+                .then(Mono.defer(() -> {
+                    copyPresentFields(existingCrop, cropData);
+                    return cropRepository.save(existingCrop)
+                            .flatMap(updatedCrop -> reassignPlot(previousPlotId, updatedCrop));
+                }));
     }
 
     private Mono<Crop> reassignPlot(String previousPlotId, Crop updatedCrop) {
@@ -118,7 +125,14 @@ public class CropServiceImpl implements CropService {
 
     @Override
     public Mono<Crop> restore(Long id) {
-        return changeStatus(id, ACTIVE).flatMap(cropPlotService::synchronizePlot);
+        return cropRepository.findById(id)
+                .flatMap(existingCrop -> cropPlotService.validatePlotAvailable(existingCrop.getPlotId(), null)
+                        .then(Mono.defer(() -> {
+                            existingCrop.setStatus(ACTIVE);
+                            existingCrop.setUpdatedAt(Timestamps.now());
+                            return cropRepository.save(existingCrop);
+                        })))
+                .flatMap(cropPlotService::synchronizePlot);
     }
 
     private Mono<Crop> changeStatus(Long id, boolean active) {

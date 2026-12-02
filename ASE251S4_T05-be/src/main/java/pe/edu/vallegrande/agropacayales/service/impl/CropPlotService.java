@@ -2,6 +2,7 @@ package pe.edu.vallegrande.agropacayales.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import pe.edu.vallegrande.agropacayales.exception.BusinessValidationException;
 import pe.edu.vallegrande.agropacayales.model.Crop;
 import pe.edu.vallegrande.agropacayales.model.Plot;
 import pe.edu.vallegrande.agropacayales.repository.mongo.PlotRepository;
@@ -20,11 +21,45 @@ public class CropPlotService {
 
     private static final boolean OCCUPIED = true;
     private static final boolean AVAILABLE = false;
+    private static final String PLOT_REQUIRED_MESSAGE =
+            "Regla de negocio: todo cultivo debe estar asignado obligatoriamente a una parcela activa.";
+    private static final String PLOT_NOT_FOUND_TEMPLATE =
+            "La parcela con ID '%s' no existe en MongoDB.";
+    private static final String PLOT_INACTIVE_TEMPLATE =
+            "La parcela '%s' se encuentra inactiva y no puede recibir cultivos.";
+    private static final String PLOT_OCCUPIED_TEMPLATE =
+            "Regla de negocio: la parcela '%s' ya está en uso por '%s'. Seleccione una parcela disponible.";
 
     private final PlotRepository plotRepository;
 
     private static boolean hasPlot(Crop crop) {
         return !ReactiveGuards.isBlank(crop.getPlotId());
+    }
+
+    Mono<Void> validatePlotAvailable(String plotId, String allowedCurrentPlotId) {
+        if (ReactiveGuards.isBlank(plotId)) {
+            return Mono.error(new BusinessValidationException(PLOT_REQUIRED_MESSAGE));
+        }
+        String normalizedPlotId = plotId.trim();
+        return plotRepository.findById(normalizedPlotId)
+                .switchIfEmpty(Mono.error(new BusinessValidationException(
+                        String.format(PLOT_NOT_FOUND_TEMPLATE, normalizedPlotId))))
+                .flatMap(plot -> {
+                    if (!Boolean.TRUE.equals(plot.getStatus())) {
+                        return Mono.error(new BusinessValidationException(
+                                String.format(PLOT_INACTIVE_TEMPLATE, plot.getName())));
+                    }
+                    boolean keepingSamePlot = allowedCurrentPlotId != null
+                            && normalizedPlotId.equalsIgnoreCase(allowedCurrentPlotId.trim());
+                    if (Boolean.TRUE.equals(plot.getInUse()) && !keepingSamePlot) {
+                        String occupant = !ReactiveGuards.isBlank(plot.getCurrentCrop())
+                                ? plot.getCurrentCrop()
+                                : "otro cultivo activo";
+                        return Mono.error(new BusinessValidationException(
+                                String.format(PLOT_OCCUPIED_TEMPLATE, plot.getName(), occupant)));
+                    }
+                    return Mono.empty();
+                });
     }
 
     Mono<Crop> populatePlot(Crop crop) {

@@ -242,28 +242,36 @@ export default function HomeScreen() {
                       ? 'Terrenos, suelo y riego'
                       : masterModule.key === 'supplies'
                         ? 'Stock, lotes y almacén'
-                        : 'Personal, nómina y perfil';
+                        : masterModule.key === 'crops'
+                          ? 'Ciclos y parcela asignada'
+                          : 'Personal, nómina y perfil';
 
                   const badgeIcon: IoniconName =
                     masterModule.key === 'plots'
                       ? 'location-outline'
                       : masterModule.key === 'supplies'
                         ? 'qr-code-outline'
-                        : 'camera-outline';
+                        : masterModule.key === 'crops'
+                          ? 'shield-checkmark-outline'
+                          : 'camera-outline';
 
                   const badgeLabel =
                     masterModule.key === 'plots'
                       ? 'GPS'
                       : masterModule.key === 'supplies'
                         ? 'QR'
-                        : 'Foto Perfil';
+                        : masterModule.key === 'crops'
+                          ? 'Parcela 1:1'
+                          : 'Foto Perfil';
 
                   const tone: RowTone =
                     masterModule.key === 'plots'
                       ? 'emerald'
                       : masterModule.key === 'supplies'
                         ? 'sky'
-                        : 'indigo';
+                        : masterModule.key === 'crops'
+                          ? 'teal'
+                          : 'indigo';
 
                   return (
                     <ModuleRow

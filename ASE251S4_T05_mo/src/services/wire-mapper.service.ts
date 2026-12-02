@@ -8,6 +8,8 @@ import type {
   AssignmentWriteDto,
   AuditMetadata,
   CropCatalogDto,
+  CropDto,
+  CropWriteDto,
   FieldRecordDto,
   FieldRecordWriteDto,
   HarvestDetailDto,
@@ -21,6 +23,7 @@ import type {
   MasterWriteDto,
   OperatorTaskDto,
   OperatorTaskSupplyDto,
+  PlotCatalogDto,
   PlotDto,
   PlotWriteDto,
   SoilConditionsDto,
@@ -39,6 +42,7 @@ import type {
 // Each write DTO has a field no other DTO of its group has, so the payload type can be checked safely.
 const isSupplyWrite = (payload: MasterWriteDto): payload is SupplyWriteDto => 'stock' in payload;
 const isPlotWrite = (payload: MasterWriteDto): payload is PlotWriteDto => 'areaHectares' in payload;
+const isCropWrite = (payload: MasterWriteDto): payload is CropWriteDto => 'plotId' in payload;
 const isUserWrite = (payload: MasterWriteDto): payload is UserWriteDto => 'email' in payload;
 const isHarvestWrite = (payload: TransactionWriteDto): payload is HarvestWriteDto =>
   'harvestDate' in payload;
@@ -111,8 +115,14 @@ const WIRE = {
   harvestDate: 'fechaCosecha',
   details: 'detalles',
   cropId: 'idCultivo',
+  plotId: 'idParcela',
+  plot: 'parcela',
   cropName: 'nombreCultivo',
   cropType: 'tipoCultivo',
+  irrigationFrequencyDays: 'frecuenciaRiegoDias',
+  idealTemperature: 'temperaturaIdeal',
+  plantingDate: 'fechaSiembra',
+  requiresShade: 'requiereSombra',
   optimalKilos: 'kilosOptimos',
   lossKilos: 'kilosMerma',
   totalKilos: 'totalKilos',
@@ -355,12 +365,43 @@ export class WireMapperService {
     };
   }
 
+  static decodeCrop(raw: unknown): CropDto {
+    const obj = assertObject(raw, 'Crop');
+    const numericId = readOptionalNumber(obj, WIRE.cropId);
+    const id =
+      numericId !== undefined
+        ? String(numericId)
+        : (readOptionalString(obj, WIRE.id) ??
+            buildDeterministicId('crop', [readString(obj, WIRE.name), readString(obj, WIRE.plotId)]));
+    const rawPlot = readOptionalObject(obj, WIRE.plot);
+
+    return {
+      kind: 'crops',
+      ...decodeAudit(obj),
+      id,
+      plotId: readString(obj, WIRE.plotId),
+      plotName: rawPlot ? readOptionalString(rawPlot, WIRE.name) : undefined,
+      plotAreaHectares: rawPlot ? readOptionalNumber(rawPlot, WIRE.areaHectares) : undefined,
+      plotSoilType: rawPlot ? readOptionalString(rawPlot, WIRE.soilType) : undefined,
+      plotInUse: rawPlot ? readBoolean(rawPlot, WIRE.inUse) : undefined,
+      name: readString(obj, WIRE.name),
+      cropType: readString(obj, WIRE.cropType),
+      irrigationFrequencyDays: readNumber(obj, WIRE.irrigationFrequencyDays, 3),
+      idealTemperature: readNumber(obj, WIRE.idealTemperature, 22),
+      plantingDate: readOptionalString(obj, WIRE.plantingDate),
+      requiresShade: readBoolean(obj, WIRE.requiresShade),
+      notes: readOptionalString(obj, WIRE.notes),
+    };
+  }
+
   static decodeMaster(moduleKey: MasterModuleKey, raw: unknown): MasterEntityDto {
     switch (moduleKey) {
       case 'supplies':
         return WireMapperService.decodeSupply(raw);
       case 'plots':
         return WireMapperService.decodePlot(raw);
+      case 'crops':
+        return WireMapperService.decodeCrop(raw);
       case 'users':
         return WireMapperService.decodeUser(raw);
     }
@@ -430,6 +471,20 @@ export class WireMapperService {
             wire[WIRE.irrigationSystem] = irrigationWire;
           }
         }
+        return wire;
+      }
+      case 'crops': {
+        const crop = requirePayload(payload, isCropWrite, moduleKey);
+        const wire: WireObject = {
+          [WIRE.plotId]: crop.plotId,
+          [WIRE.name]: crop.name,
+          [WIRE.cropType]: crop.cropType,
+          [WIRE.irrigationFrequencyDays]: crop.irrigationFrequencyDays,
+          [WIRE.idealTemperature]: crop.idealTemperature,
+          [WIRE.requiresShade]: crop.requiresShade,
+        };
+        if (crop.plantingDate) wire[WIRE.plantingDate] = crop.plantingDate;
+        if (crop.notes) wire[WIRE.notes] = crop.notes;
         return wire;
       }
       case 'users': {
@@ -743,6 +798,20 @@ export class WireMapperService {
         cropId: readNumber(obj, WIRE.cropId),
         name: readString(obj, WIRE.name),
         cropType: readOptionalString(obj, WIRE.cropType),
+      };
+    });
+  }
+
+  static decodePlotCatalog(raw: unknown): PlotCatalogDto[] {
+    return assertArray(raw, 'PlotCatalog').map((item) => {
+      const obj = assertObject(item, 'PlotCatalogItem');
+      return {
+        id: readString(obj, WIRE.id),
+        name: readString(obj, WIRE.name),
+        areaHectares: readNumber(obj, WIRE.areaHectares),
+        soilType: readOptionalString(obj, WIRE.soilType),
+        currentCrop: readOptionalString(obj, WIRE.currentCrop),
+        inUse: readBoolean(obj, WIRE.inUse),
       };
     });
   }

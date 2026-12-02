@@ -60,7 +60,24 @@ export interface UserDto extends AuditMetadata {
   hireDate?: string;
 }
 
-export type MasterEntityDto = SupplyDto | PlotDto | UserDto;
+export interface CropDto extends AuditMetadata {
+  kind: 'crops';
+  id: string;
+  plotId: string;
+  plotName?: string;
+  plotAreaHectares?: number;
+  plotSoilType?: string;
+  plotInUse?: boolean;
+  name: string;
+  cropType: string;
+  irrigationFrequencyDays: number;
+  idealTemperature: number;
+  plantingDate?: string;
+  requiresShade: boolean;
+  notes?: string;
+}
+
+export type MasterEntityDto = SupplyDto | PlotDto | CropDto | UserDto;
 
 export interface SupplyWriteDto {
   name: string;
@@ -99,7 +116,18 @@ export interface UserWriteDto {
   hireDate?: string;
 }
 
-export type MasterWriteDto = SupplyWriteDto | PlotWriteDto | UserWriteDto;
+export interface CropWriteDto {
+  plotId: string;
+  name: string;
+  cropType: string;
+  irrigationFrequencyDays: number;
+  idealTemperature: number;
+  plantingDate?: string;
+  requiresShade: boolean;
+  notes?: string;
+}
+
+export type MasterWriteDto = SupplyWriteDto | PlotWriteDto | CropWriteDto | UserWriteDto;
 
 export interface HarvestDetailDto {
   id: string;
@@ -247,6 +275,15 @@ export interface CropCatalogDto {
   cropId: number;
   name: string;
   cropType?: string;
+}
+
+export interface PlotCatalogDto {
+  id: string;
+  name: string;
+  areaHectares: number;
+  soilType?: string;
+  currentCrop?: string;
+  inUse: boolean;
 }
 
 export interface SupplyCatalogDto {
