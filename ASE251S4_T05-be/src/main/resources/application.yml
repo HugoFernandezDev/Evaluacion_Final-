@@ -30,6 +30,25 @@ spring:
       max-size: ${R2DBC_POOL_SIZE:1}
       max-acquire-time: 15s
 
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        max.block.ms: 5000
+        delivery.timeout.ms: 120000
+        request.timeout.ms: 10000
+
+# Métricas: /actuator/health y /actuator/prometheus
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    tags:
+      application: backend-transaccional
+
 # Autenticación / autorización JWT
 security:
   # true = escritura en /api/** exige token y eliminar/restaurar/importar exige rol ADMIN
@@ -43,6 +62,9 @@ analytics:
   url: ${ANALYTICS_URL:http://localhost:5000}
   events:
     enabled: ${ANALYTICS_EVENTS_ENABLED:true}
+    # true = los eventos viajan por Kafka; false = llamada HTTP directa al Backend 2
+    kafka-enabled: ${KAFKA_ENABLED:false}
+    topic: ${KAFKA_TOPIC:agropacayales-business-events}
 
 springdoc:
   api-docs:

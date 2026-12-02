@@ -3,6 +3,8 @@ import logging
 from flasgger import Swagger
 from flask import Flask
 from flask_cors import CORS
+from prometheus_client import CollectorRegistry
+from prometheus_flask_exporter import PrometheusMetrics
 from app.config.cache import cache
 from app.config.error_handlers import register_error_handlers
 from app.config.settings import settings
@@ -52,6 +54,8 @@ def _configure_app(flask_app):
     flask_app.json.ensure_ascii = False
     Swagger(flask_app)
     cache.init_app(flask_app)
+    # Own registry: several apps coexist in one process (module-level app and WSGI app).
+    PrometheusMetrics(flask_app, registry=CollectorRegistry(), group_by="url_rule")
 
 
 def _initialize_databases():

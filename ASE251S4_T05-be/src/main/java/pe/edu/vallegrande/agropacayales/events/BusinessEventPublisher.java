@@ -1,6 +1,7 @@
 package pe.edu.vallegrande.agropacayales.events;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -22,10 +23,13 @@ public class BusinessEventPublisher {
 
     private final WebClient webClient;
     private final boolean enabled;
+    private final ObjectProvider<KafkaEventProducer> kafkaProducer;
 
     public BusinessEventPublisher(WebClient.Builder builder,
                                   @Value("${analytics.url:" + DEFAULT_ANALYTICS_URL + "}") String analyticsUrl,
-                                  @Value("${analytics.events.enabled:true}") boolean enabled) {
+                                  @Value("${analytics.events.enabled:true}") boolean enabled,
+                                  ObjectProvider<KafkaEventProducer> kafkaProducer) {
+        this.kafkaProducer = kafkaProducer;
         this.webClient = builder.baseUrl(analyticsUrl).build();
         this.enabled = enabled;
     }
@@ -36,11 +40,29 @@ public class BusinessEventPublisher {
             return;
         }
         Map<String, Object> payload = BusinessEventPayload.from(event);
+        KafkaEventProducer producer = kafkaProducer.getIfAvailable();
+        if (producer != null) {
+            publishToKafka(producer, event, payload);
+            return;
+        }
         Mono.defer(() -> send(payload))
                 .subscribeOn(Schedulers.boundedElastic())
                 .subscribe(
                         response -> log.debug("Evento {} {} enviado al backend analítico", event.getEventType(), event.getEntity()),
                         error -> log.warn("No se pudo enviar el evento {} {} al backend analítico: {}",
+                                event.getEventType(), event.getEntity(), error.getMessage()));
+    }
+
+    // KafkaTemplate.send blocks while fetching metadata, so it must not run on the event loop.
+    private void publishToKafka(KafkaEventProducer producer, BusinessEvent event, Map<String, Object> payload) {
+        Mono.fromCallable(() -> {
+                    producer.send(event.getEntity(), payload);
+                    return true;
+                })
+                .subscribeOn(Schedulers.boundedElastic())
+                .subscribe(
+                        sent -> log.debug("Evento {} {} entregado al productor Kafka", event.getEventType(), event.getEntity()),
+                        error -> log.warn("No se pudo publicar el evento {} {} en Kafka: {}",
                                 event.getEventType(), event.getEntity(), error.getMessage()));
     }
 
