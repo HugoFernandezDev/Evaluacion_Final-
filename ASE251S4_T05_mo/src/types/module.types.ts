@@ -22,7 +22,7 @@ export type FieldType =
   | 'boolean'
   | 'select';
 
-export type CatalogSource = 'crops' | 'plots' | 'supplies' | 'users' | 'activities';
+export type CatalogSource = 'crops' | 'plots' | 'supplies' | 'users' | 'userNames' | 'activities';
 
 export type IoniconName = ComponentProps<typeof Ionicons>['name'];
 export type MaterialIconName = ComponentProps<typeof MaterialCommunityIcons>['name'];

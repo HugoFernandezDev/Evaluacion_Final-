@@ -23,7 +23,7 @@ export const EMPTY_PLOT_DRAFT: PlotDraft = {
   location: '',
   areaHectares: '1.0',
   soilType: 'Franco',
-  supervisor: 'Ing. Supervisor Agrícola',
+  supervisor: '',
   irrigationStatus: 'Completo',
   currentCrop: '',
   estimatedProduction: '',

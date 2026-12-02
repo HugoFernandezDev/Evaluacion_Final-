@@ -59,6 +59,22 @@ export class CatalogService {
           detail: user.role,
         }));
       }
+      case 'userNames': {
+        const users = await ApiClientService.request(
+          '/usuarios/estado/true',
+          WireMapperService.decodeUserCatalog,
+          { signal },
+        );
+        // Plots store the manager's name, so homonyms collapse into one option.
+        const byName = new Map<string, SelectOption>();
+        for (const user of users) {
+          const fullName = `${user.firstName} ${user.lastName}`.trim();
+          if (fullName && !byName.has(fullName)) {
+            byName.set(fullName, { value: fullName, label: fullName, detail: user.role });
+          }
+        }
+        return [...byName.values()].sort((a, b) => a.label.localeCompare(b.label));
+      }
       case 'activities': {
         const activities = await ApiClientService.request(
           '/actividades-cultivos/estado/true',

@@ -71,7 +71,9 @@ export function EntitySelector({
             {selectedOption
               ? selectedOption.label
               : value
-                ? `ID ${value}`
+                ? source === 'userNames'
+                  ? value
+                  : `ID ${value}`
                 : `Seleccionar ${label.toLowerCase()}`}
           </Text>
           {selectedOption?.detail ? (

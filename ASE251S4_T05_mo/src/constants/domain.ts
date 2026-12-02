@@ -26,7 +26,6 @@ export const SOIL_TYPES = [
   'Limoso',
   'Franco Arenoso',
   'Franco Limoso',
-  'Arcillo Limoso',
 ] as const;
 
 export const IRRIGATION_STATUSES = ['Completo', 'En Proceso', 'Pendiente'] as const;

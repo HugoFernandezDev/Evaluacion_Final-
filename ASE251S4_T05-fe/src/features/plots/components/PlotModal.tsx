@@ -8,6 +8,7 @@ import {
   type PlotDraft,
   validatePlotDraft,
 } from '../utils/plotValidation';
+import { usePlotSupervisors } from '../hooks/usePlotSupervisors';
 import { fieldErrorProps } from '../../../shared/utils/fieldErrors';
 
 export interface PlotModalProps {
@@ -37,6 +38,10 @@ const PlotModalContent: React.FC<Omit<PlotModalProps, 'isOpen'>> = ({
     setSubmitState({ status: 'idle' });
   }
   const submittingRef = useRef(false);
+  const { names, loadFailed } = usePlotSupervisors();
+  // Keep a saved manager selectable even if that user is now inactive.
+  const supervisorOptions =
+    draft.supervisor && !names.includes(draft.supervisor) ? [draft.supervisor, ...names] : names;
 
   const isSubmitting = submitState.status === 'submitting';
   const errorMessage = submitState.status === 'error' ? submitState.message : null;
@@ -194,37 +199,32 @@ const PlotModalContent: React.FC<Omit<PlotModalProps, 'isOpen'>> = ({
           </div>
 
           <div className="form-group">
-            <label className="form-label" htmlFor="input-plot-supervisor">
+            <label className="form-label" htmlFor="select-plot-supervisor">
               Responsable Técnico
             </label>
-            <input
-              type="text"
+            <select
               className="form-control"
               value={draft.supervisor}
               onChange={(event) => setDraft({ ...draft, supervisor: event.target.value })}
-              placeholder="Ej: Ing. Supervisor de Lote"
-              id="input-plot-supervisor"
+              id="select-plot-supervisor"
               {...fieldErrorProps(invalidField, 'supervisor', errorId)}
-            />
+            >
+              <option value="">Seleccione un usuario</option>
+              {supervisorOptions.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+            {loadFailed && (
+              <small role="alert" style={{ color: '#991b1b' }}>
+                No se pudo cargar la lista de usuarios.
+              </small>
+            )}
           </div>
         </div>
 
         <div className="form-row" style={{ marginBottom: 14 }}>
-          <div className="form-group">
-            <label className="form-label" htmlFor="input-plot-crop">
-              Cultivo Actual
-            </label>
-            <input
-              type="text"
-              className="form-control"
-              value={draft.currentCrop}
-              onChange={(event) => setDraft({ ...draft, currentCrop: event.target.value })}
-              placeholder="Ej: Palto Hass"
-              id="input-plot-crop"
-              {...fieldErrorProps(invalidField, 'currentCrop', errorId)}
-            />
-          </div>
-
           <div className="form-group">
             <label className="form-label" htmlFor="input-plot-production">
               Producción Estimada
