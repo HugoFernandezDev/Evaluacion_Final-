@@ -50,7 +50,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="my-tasks"
         options={{
-          href: showTasks ? '/(tabs)/my-tasks' : null,
+          href: showTasks ? undefined : null,
           title: 'Mis Labores',
           tabBarIcon: ({ color, focused }) => (
             <AppIcon
@@ -64,7 +64,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="field-records"
         options={{
-          href: showFieldRecords ? '/(tabs)/field-records' : null,
+          href: showFieldRecords ? undefined : null,
           title: 'Fichas',
           headerTitle: 'Fichas de Campo',
           tabBarIcon: ({ color, focused }) => (
@@ -79,7 +79,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="analytics"
         options={{
-          href: showManagement ? '/(tabs)/analytics' : null,
+          href: showManagement ? undefined : null,
           title: 'Analítica',
           headerTitle: 'Dashboard Analítico',
           tabBarIcon: ({ color, focused }) => (
